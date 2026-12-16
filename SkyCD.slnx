@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/SkyCD.Plugin.Feature.AdvancedSearch/SkyCD.Plugin.Feature.AdvancedSearch.csproj" />
+  <Project Path="tests/SkyCD.Plugin.Feature.AdvancedSearch.Tests/SkyCD.Plugin.Feature.AdvancedSearch.Tests.csproj" />
+</Solution>

@@ -1,0 +1,62 @@
+message:
+  advanced_search:
+    hint: Add filters and choose Search, or search with no filters to list everything.
+    find_searching: Searching...
+    cancelled: Search cancelled.
+    failed: 'Search failed: {0}'
+    invalid: 'Filter {0}: {1}'
+    find_no_matches: No matching catalog entries.
+    page_status: Showing {0}–{1} of {2} matches.
+    truncated: Only the first {0} matches are shown.
+    filter_key_required: A key is required for custom property and metadata filters.
+    filter_value_required: A comparison value is required for this operator.
+    filter_one_of_required: OneOf requires at least one semicolon-separated value.
+    filter_invalid_size: Enter a valid size in bytes or use a unit such as KB, MB, GB, or TB.
+    duplicate_mode: File comparison
+    comparison_algorithm: Comparison algorithm
+    all_files: All files
+    duplicates: Duplicates
+    uniques: Uniques
+    filter_plugin_field: Plugin field
+    page: Page {0} of {1}
+    unsupported_saved_search: This saved search cannot be edited in the Advanced Search window.
+dialog:
+  advanced_search:
+    catalog_root: Catalog root
+    title: Advanced find
+    search_subtree: Search selected folder only
+    include_descendants: Include descendants
+    match_mode: Match
+    search_scope_all: All
+    scope: Scope
+    add_filter: Add filter
+    clear_filters: Clear
+    reset_filters: Reset
+    filter_field: Field
+    filter_operator: Operator
+    filter_key: Key
+    value: Value
+    remove_filter: Remove
+    sort_by: Sort by
+    sort_descending: Descending
+    previous_page: Previous
+    next_page: Next
+    results: Results
+    save_search_name: Saved search name
+    save_search: Save search
+    saved_search: Saved search
+    load_search: Load search
+    update_search: Update search
+    open_result: Open
+    name2: Name
+    advanced_field_full_path: Full path
+    advanced_field_extension: Extension
+    advanced_field_document_type: Document type
+    advanced_field_size_bytes: Size (bytes)
+    size: Size
+    advanced_field_custom_property: Custom property
+    advanced_field_metadata: Metadata
+    type: Type
+    status: Status
+    location: Location
+    quick_find: Filter by name or catalog path
