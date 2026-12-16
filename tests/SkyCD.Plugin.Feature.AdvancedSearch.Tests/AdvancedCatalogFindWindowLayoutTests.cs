@@ -10,7 +10,7 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
 /// <summary>
 /// Issue #1002: the Advanced find window owns one section per row, spaced with design tokens.
 /// The fixed 170 px filter row is gone, the filter and result lists share the remaining height,
-/// saved searches sit in a separated band above the dialog actions, and no literal margins remain.
+/// with the window actions below the results.
 /// </summary>
 public sealed class AdvancedCatalogFindWindowLayoutTests
 {
@@ -27,43 +27,16 @@ public sealed class AdvancedCatalogFindWindowLayoutTests
 
         // No fixed pixel row can clip a list again, and the two lists split the spare height 2:3.
         Assert.DoesNotContain(definitions, definition => double.TryParse(definition, out _));
-        Assert.Equal("Auto,Auto,Auto,2*,Auto,3*,Auto,Auto,Auto", (string?)root.Attribute("RowDefinitions"));
+        Assert.Equal("Auto,Auto,2*,Auto,3*,Auto,Auto", (string?)root.Attribute("RowDefinitions"));
         Assert.Equal("{DynamicResource SkySpaceSm}", (string?)root.Attribute("RowSpacing"));
         Assert.Equal("{DynamicResource SkyWindowPadding}", (string?)root.Attribute("Margin"));
-    }
-
-    [Fact]
-    public void SavedSearchesSitAboveTheDialogActions()
-    {
-        var root = GetRootGrid();
-        var rows = root.Elements()
-            .Select(element => ((string?)element.Attribute("Grid.Row") ?? "0") + ":" + element.Name.LocalName)
-            .ToList();
-
-        var savedSearchIndex = rows.IndexOf("7:Border");
-        var actionsIndex = rows.IndexOf("8:Grid");
-        Assert.True(savedSearchIndex >= 0, "the saved-search band must own its own row");
-        Assert.True(actionsIndex > savedSearchIndex, "Open/Close must be the final row below the saved searches");
-
-        var band = root.Elements(Avalonia + "Border").Single();
-        Assert.Equal("{Binding CanSaveSearch}", (string?)band.Attribute("IsVisible"));
-        Assert.Equal("{DynamicResource ThemeBorderMidBrush}", (string?)band.Attribute("BorderBrush"));
-        Assert.Equal("0,1,0,0", (string?)band.Attribute("BorderThickness"));
-        Assert.Equal("{DynamicResource SkyInsetSm}", (string?)band.Attribute("Padding"));
-
-        var actions = root.Elements(Avalonia + "Grid").Single(grid => (string?)grid.Attribute("Grid.Row") == "8");
-        Assert.Equal("*,Auto,Auto", (string?)actions.Attribute("ColumnDefinitions"));
-        Assert.Contains(actions.Descendants(Avalonia + "Button"),
-            button => (string?)button.Attribute("IsCancel") == "True");
-        Assert.Contains(actions.Descendants(Avalonia + "Button"),
-            button => (string?)button.Attribute("Click") == "OnOpenResultClicked");
     }
 
     [Fact]
     public void ToolbarGroupsFilterAndRunActionsApartWithTokenSpacing()
     {
         var toolbar = GetRootGrid().Elements(Avalonia + "Grid")
-            .Single(grid => (string?)grid.Attribute("Grid.Row") == "1");
+            .Single(grid => (string?)grid.Attribute("Grid.Row") == "0");
         var groups = toolbar.Elements(Avalonia + "WrapPanel").ToList();
 
         Assert.Equal(2, groups.Count);
@@ -87,25 +60,10 @@ public sealed class AdvancedCatalogFindWindowLayoutTests
     }
 
     [Fact]
-    public void ScopeRowAndSavedSearchStripFlowWithTokenSpacing()
-    {
-        var root = GetRootGrid();
-        var scopeRow = Assert.Single(root.Elements(Avalonia + "StackPanel"),
-            panel => panel.Attribute("Grid.Row") is null);
-        Assert.Equal("Horizontal", (string?)scopeRow.Attribute("Orientation"));
-        Assert.Equal("{DynamicResource SkySpaceSm}", (string?)scopeRow.Attribute("Spacing"));
-        Assert.Equal(2, scopeRow.Elements(Avalonia + "CheckBox").Count());
-
-        var strip = root.Elements(Avalonia + "Border").Single().Elements(Avalonia + "WrapPanel").Single();
-        Assert.Equal("{DynamicResource SkySpaceSm}", (string?)strip.Attribute("ItemSpacing"));
-        Assert.Equal("{DynamicResource SkySpaceXs}", (string?)strip.Attribute("LineSpacing"));
-    }
-
-    [Fact]
     public void FilterRowsShareTheHeaderColumnWidths()
     {
         var root = GetRootGrid();
-        var header = root.Elements(Avalonia + "Grid").Single(grid => (string?)grid.Attribute("Grid.Row") == "2");
+        var header = root.Elements(Avalonia + "Grid").Single(grid => (string?)grid.Attribute("Grid.Row") == "1");
         var filterRow = root.Descendants(Avalonia + "Grid").Single(grid =>
             grid.Ancestors(Avalonia + "ListBox").Any()
             && grid.Elements(Avalonia + "Grid.ColumnDefinitions").Any());

@@ -4,7 +4,7 @@
         xmlns:appLoc="using:SkyCD.Plugin.Feature.AdvancedSearch.Views"
         xmlns:input="using:SkyCD.UI.Controls.Inputs"
         xmlns:i18n="clr-namespace:SkyCD.UI.Localization;assembly=SkyCD.UI.Localization"
-        xmlns:catalogSearch="using:SkyCD.SDK.Capabilities.Catalog.Search"
+        xmlns:catalogSearch="using:SkyCD.Plugin.Feature.AdvancedSearch.Models"
         xmlns:vm="clr-namespace:SkyCD.Plugin.Feature.AdvancedSearch.ViewModels"
         xmlns:converters="clr-namespace:SkyCD.Plugin.Feature.AdvancedSearch.Views"
         x:Class="SkyCD.Plugin.Feature.AdvancedSearch.Views.AdvancedCatalogFindWindow"
@@ -20,24 +20,14 @@
     </Window.Resources>
 
     <!--
-        Sections, top to bottom: scope, criteria toolbar, filter list, sort/pagination, results,
-        status, saved searches, dialog actions. The filter and result lists share the remaining
+        The filter and result lists share the remaining
         height by a 2:3 ratio instead of a fixed pixel row (#1002).
     -->
     <Grid Margin="{DynamicResource SkyWindowPadding}"
-          RowDefinitions="Auto,Auto,Auto,2*,Auto,3*,Auto,Auto,Auto"
+          RowDefinitions="Auto,Auto,2*,Auto,3*,Auto,Auto"
           RowSpacing="{DynamicResource SkySpaceSm}">
 
-        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
-            <CheckBox IsChecked="{Binding SearchSubtree}" IsEnabled="{Binding HasScopeRoot}"
-                      Content="{i18n:Translate {x:Static appLoc:SearchKeys.SearchSubtree}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" />
-            <TextBlock VerticalAlignment="Center"
-                       Text="{Binding ScopeRootLabel}" IsVisible="{Binding HasScopeRoot}" />
-            <CheckBox IsChecked="{Binding IncludeDescendants}" IsEnabled="{Binding SearchSubtree}"
-                      Content="{i18n:Translate {x:Static appLoc:SearchKeys.IncludeDescendants}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" />
-        </StackPanel>
-
-        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SkySpaceSm}">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SkySpaceSm}">
             <WrapPanel Orientation="Horizontal"
                        ItemSpacing="{DynamicResource SkySpaceSm}"
                        VerticalAlignment="Center">
@@ -76,7 +66,7 @@
             </WrapPanel>
         </Grid>
 
-        <Grid Grid.Row="2" ColumnSpacing="{DynamicResource SkySpaceSm}">
+        <Grid Grid.Row="1" ColumnSpacing="{DynamicResource SkySpaceSm}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{StaticResource SkyAdvancedFindLabelWidth}" />
                 <ColumnDefinition Width="{StaticResource SkyAdvancedFindLabelWidth}" />
@@ -90,7 +80,7 @@
             <TextBlock Grid.Column="3" Text="{i18n:Translate {x:Static appLoc:SearchKeys.Value}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" Opacity="0.7" />
         </Grid>
 
-        <ListBox Grid.Row="3" ItemsSource="{Binding Filters}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox Grid.Row="2" ItemsSource="{Binding Filters}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:AdvancedCatalogFilterRowViewModel">
                     <Grid ColumnSpacing="{DynamicResource SkySpaceSm}">
@@ -109,16 +99,8 @@
                                              ItemsSource="{Binding Operators}"
                                              SelectedValue="{Binding SelectedOperator}"
                                              AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.FilterOperator}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" />
-                        <Grid Grid.Column="2">
-                            <TextBox Text="{Binding Key}"
-                                     IsVisible="{Binding IsKeyed}"
-                                     AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.FilterKey}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" />
-                            <input:LabeledSelect ItemsSource="{Binding ContributedFields}"
-                                                 SelectedValue="{Binding SelectedContributedField}"
-                                                 IsVisible="{Binding IsContributed}"
-                                                 AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.FilterKey}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
-                                                 DisplayMemberBinding="{ReflectionBinding Title}" />
-                        </Grid>
+                        <TextBox Grid.Column="2" Text="{Binding Key}" IsVisible="{Binding IsKeyed}"
+                                 AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.FilterKey}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" />
                         <TextBox Grid.Column="3"
                                  Text="{Binding ValueText}"
                                  IsEnabled="{Binding IsValueRequired}"
@@ -132,7 +114,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <WrapPanel Grid.Row="4" Orientation="Horizontal" ItemSpacing="{DynamicResource SkySpaceSm}"
+        <WrapPanel Grid.Row="3" Orientation="Horizontal" ItemSpacing="{DynamicResource SkySpaceSm}"
                    LineSpacing="{DynamicResource SkySpaceSm}" VerticalAlignment="Center">
             <TextBlock Text="{i18n:Translate {x:Static appLoc:SearchKeys.SortBy}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" VerticalAlignment="Center" />
             <input:LabeledSelect ItemsSource="{Binding AvailableSortKeys}"
@@ -161,7 +143,7 @@
             </StackPanel>
         </WrapPanel>
 
-        <ListBox x:Name="ResultsList" Grid.Row="5" ItemsSource="{Binding Results}"
+        <ListBox x:Name="ResultsList" Grid.Row="4" ItemsSource="{Binding Results}"
                  SelectedItem="{Binding SelectedResult, Mode=TwoWay}"
                  AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.Results}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
                  Tapped="OnResultsTapped">
@@ -186,36 +168,14 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <TextBlock Grid.Row="6" Text="{Binding StatusText}" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="5" Text="{Binding StatusText}" TextWrapping="Wrap" />
 
-        <!-- Saved searches form a separated footer band above the dialog actions. -->
-        <Border Grid.Row="7"
-                IsVisible="{Binding CanSaveSearch}"
-                BorderBrush="{DynamicResource ThemeBorderMidBrush}"
-                BorderThickness="0,1,0,0"
-                Padding="{DynamicResource SkyInsetSm}">
-            <WrapPanel Orientation="Horizontal"
-                       ItemSpacing="{DynamicResource SkySpaceSm}"
-                       LineSpacing="{DynamicResource SkySpaceXs}">
-                <TextBox Name="SavedSearchNameBox" Width="{DynamicResource SkySavedSearchNameWidth}"
-                         Text="{Binding SavedSearchName}"
-                         PlaceholderText="{i18n:Translate {x:Static appLoc:SearchKeys.SaveSearchName}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
-                         AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.SaveSearchName}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" />
-                <Button Classes="text-action" Content="{i18n:Translate {x:Static appLoc:SearchKeys.SaveSearch}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" Command="{Binding SaveSearchCommand}" />
-                <input:LabeledSelect Width="150" ItemsSource="{Binding SavedSearches}" SelectedValue="{Binding SelectedSavedSearch}"
-                                     AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.SavedSearch}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
-                                     DisplayMemberBinding="{ReflectionBinding Name}" />
-                <Button Classes="text-action" Content="{i18n:Translate {x:Static appLoc:SearchKeys.LoadSearch}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" Command="{Binding LoadSavedSearchCommand}" />
-                <Button Classes="text-action" Content="{i18n:Translate {x:Static appLoc:SearchKeys.UpdateSearch}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" Command="{Binding UpdateSavedSearchCommand}" />
-            </WrapPanel>
-        </Border>
-
-        <Grid Grid.Row="8" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}">
+        <Grid Grid.Row="6" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}">
             <Button Classes="text-action" Grid.Column="1"
                     Content="{i18n:Translate {x:Static appLoc:SearchKeys.OpenResult}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
                     IsEnabled="{Binding HasSelectedResult}"
                     Click="OnOpenResultClicked" />
-            <Button Classes="text-action" Grid.Column="2" IsCancel="True"
+            <Button Classes="text-action" Grid.Column="2"
                     Content="{i18n:Translate {x:Static componentText:UiKeys.Close}}" Click="OnCloseClicked" />
         </Grid>
     </Grid>

@@ -1,5 +1,6 @@
 message:
   advanced_search:
+    result_unavailable: Šio įrašo kataloge nebėra.
     hint: Pridėkite filtrų ir rinkitės „Ieškoti“, arba ieškokite be filtrų, kad būtų rodomas visas sąrašas.
     find_searching: Ieškoma...
     cancelled: Paieška atšaukta.
@@ -17,15 +18,10 @@ message:
     all_files: Visi failai
     duplicates: Dublikatai
     uniques: Unikalūs failai
-    filter_plugin_field: Papildinio laukas
     page: '{0} puslapis iš {1}'
-    unsupported_saved_search: Šios išsaugotos paieškos negalima redaguoti išplėstinės paieškos lange.
 dialog:
   advanced_search:
-    catalog_root: Katalogo šaknis
     title: Išplėstinė paieška
-    search_subtree: Ieškoti tik pasirinktame aplanke
-    include_descendants: Įtraukti poaplankius
     match_mode: Atitiktis
     search_scope_all: Visi
     scope: Sritis
@@ -42,11 +38,6 @@ dialog:
     previous_page: Ankstesnis
     next_page: Kitas
     results: Rezultatai
-    save_search_name: Išsaugotos paieškos pavadinimas
-    save_search: Išsaugoti paiešką
-    saved_search: Išsaugota paieška
-    load_search: Įkelti paiešką
-    update_search: Atnaujinti paiešką
     open_result: Atverti
     name2: Pavadinimas
     advanced_field_full_path: Visas kelias
@@ -58,5 +49,3 @@ dialog:
     advanced_field_metadata: Metaduomenys
     type: Tipas
     status: Būsena
-    location: Vieta
-    quick_find: Filtruoti pagal pavadinimą arba katalogo kelią

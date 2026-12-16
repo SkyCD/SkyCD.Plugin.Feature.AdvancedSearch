@@ -1,5 +1,6 @@
 message:
   advanced_search:
+    result_unavailable: This entry is no longer available in the catalog.
     hint: Add filters and choose Search, or search with no filters to list everything.
     find_searching: Searching...
     cancelled: Search cancelled.
@@ -17,15 +18,10 @@ message:
     all_files: All files
     duplicates: Duplicates
     uniques: Uniques
-    filter_plugin_field: Plugin field
     page: Page {0} of {1}
-    unsupported_saved_search: This saved search cannot be edited in the Advanced Search window.
 dialog:
   advanced_search:
-    catalog_root: Catalog root
     title: Advanced find
-    search_subtree: Search selected folder only
-    include_descendants: Include descendants
     match_mode: Match
     search_scope_all: All
     scope: Scope
@@ -42,11 +38,6 @@ dialog:
     previous_page: Previous
     next_page: Next
     results: Results
-    save_search_name: Saved search name
-    save_search: Save search
-    saved_search: Saved search
-    load_search: Load search
-    update_search: Update search
     open_result: Open
     name2: Name
     advanced_field_full_path: Full path
@@ -58,5 +49,3 @@ dialog:
     advanced_field_metadata: Metadata
     type: Type
     status: Status
-    location: Location
-    quick_find: Filter by name or catalog path

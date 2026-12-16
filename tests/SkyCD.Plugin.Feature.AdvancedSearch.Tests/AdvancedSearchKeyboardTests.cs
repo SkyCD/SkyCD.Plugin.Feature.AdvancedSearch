@@ -1,8 +1,7 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Catalog.Search;
-using System.Threading.Tasks;
+using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -18,7 +17,7 @@ public sealed class AdvancedSearchKeyboardTests
     [AvaloniaTheory]
     [InlineData(PhysicalKey.Escape, false)]
     [InlineData(PhysicalKey.Enter, true)]
-    public async Task AdvancedFind_KeyboardClosesModalAndRestoresOwnerFocus(PhysicalKey key, bool shouldOpen)
+    public void AdvancedFind_EnterRevealsAndEscapeCloses(PhysicalKey key, bool shouldOpen)
     {
         var ownerField = new TextBox();
         var owner = new Window { Content = ownerField };
@@ -35,7 +34,7 @@ public sealed class AdvancedSearchKeyboardTests
         {
             Dispatcher.UIThread.RunJobs();
             Assert.True(ownerField.Focus());
-            var result = dialog.ShowDialog<bool>(owner);
+            dialog.Show(owner);
             Dispatcher.UIThread.RunJobs();
             var list = dialog.FindControl<ListBox>("ResultsList")!;
             var row = Assert.IsType<ListBoxItem>(list.ContainerFromItem(match));
@@ -45,10 +44,8 @@ public sealed class AdvancedSearchKeyboardTests
             dialog.KeyPressQwerty(key, RawInputModifiers.None);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(result.IsCompleted);
-            Assert.Equal(shouldOpen, await result);
+            Assert.Equal(shouldOpen, dialog.IsVisible);
             Assert.Equal(shouldOpen ? match.Id : null, opened);
-            Assert.Same(ownerField, owner.FocusManager?.GetFocusedElement());
         }
         finally
         {

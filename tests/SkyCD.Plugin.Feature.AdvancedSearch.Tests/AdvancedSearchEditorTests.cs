@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Catalog.Search;
+using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
@@ -32,13 +32,14 @@ public sealed class AdvancedSearchEditorTests
         row.SelectedOperator = AdvancedCatalogOperator.OneOf;
         row.ValueText = "12; 24; ";
         model.SelectedScopeType = CatalogRecordKind.File;
+        model.SelectedSortKey = AdvancedFindSortKey.Size;
 
         await model.SearchAsync();
 
         Assert.NotNull(submitted);
-        var predicate = Assert.Single(submitted.Root.Predicates);
+        var predicate = Assert.Single(submitted.Predicates);
         Assert.Equal(new object?[] { "12", "24" }, predicate.Values);
-        Assert.Equal(CatalogRecordKind.File, Assert.Single(submitted.Scope.Types!));
+        Assert.Equal(CatalogRecordKind.File, submitted.Kind);
         Assert.Equal(1001, model.TotalMatches);
         Assert.True(model.ResultsTruncated);
         Assert.Equal(10, model.PageCount);
@@ -63,5 +64,34 @@ public sealed class AdvancedSearchEditorTests
         await model.SearchAsync();
         Assert.Empty(model.Results);
         Assert.False(model.HasSelectedResult);
+    }
+
+    [Fact]
+    public async Task RefreshUpdatesRenamedRowsAndFindsNewMatches()
+    {
+        var entries = new List<CatalogRecord>
+        {
+            new("keep", "Old match name", CatalogRecordKind.File) { Path = "/Old match name" },
+            new("remove", "Removed match", CatalogRecordKind.File) { Path = "/Removed match" }
+        };
+        var session = new TestSearchSession
+        {
+            OnSearch = (query, token) => Task.FromResult(
+                SkyCD.Plugin.Feature.AdvancedSearch.Search.CatalogSearch.Evaluate(entries, query, token))
+        };
+        using var model = new AdvancedCatalogFindDialogViewModel(session);
+        model.AddFilterCommand.Execute(null);
+        Assert.Single(model.Filters).ValueText = "match";
+        await model.SearchAsync();
+        model.SelectedResult = model.Results.Single(result => result.Id == "keep");
+
+        entries[0] = entries[0] with { Name = "Renamed match", Path = "/Renamed match" };
+        entries.RemoveAt(1);
+        entries.Add(new("new", "New match", CatalogRecordKind.File) { Path = "/New match" });
+        entries.Add(new("other", "Other file", CatalogRecordKind.File) { Path = "/Other file" });
+        await model.RefreshResultsAsync();
+
+        Assert.Equal(new[] { "new", "keep" }, model.Results.Select(result => result.Id));
+        Assert.Equal("Renamed match", model.SelectedResult?.Name);
     }
 }

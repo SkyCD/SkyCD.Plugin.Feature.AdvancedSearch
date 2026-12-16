@@ -1,7 +1,7 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Catalog.Search;
+using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -18,7 +18,7 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
 public sealed class AdvancedCatalogFindNavigationTests
 {
     [AvaloniaFact]
-    public void TapOpensTheClickedRowAndIgnoresBlankSpace()
+    public void TapRevealsTheClickedRowWithoutClosingAndIgnoresBlankSpace()
     {
         var selected = MakeResult("Selected.txt");
         var clicked = MakeResult("Clicked.txt");
@@ -42,7 +42,7 @@ public sealed class AdvancedCatalogFindNavigationTests
             var row = Assert.IsType<ListBoxItem>(list.ContainerFromIndex(1));
             RaiseTap(row);
             Assert.Equal(clicked.Id, opened);
-            Assert.False(window.IsVisible);
+            Assert.True(window.IsVisible);
         }
         finally
         {

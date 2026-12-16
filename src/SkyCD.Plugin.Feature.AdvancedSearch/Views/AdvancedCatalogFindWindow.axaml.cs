@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Catalog.Search;
+using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -14,7 +14,7 @@ public partial class AdvancedCatalogFindWindow : Window
     {
         InitializeComponent();
         ResultsList.AddHandler(InputElement.KeyDownEvent, OnResultsKeyDown, RoutingStrategies.Tunnel);
-        Closed += (_, _) => (DataContext as AdvancedCatalogFindDialogViewModel)?.Dispose();
+        AddHandler(InputElement.KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
     }
 
     private void OnResultsTapped(object? sender, TappedEventArgs e)
@@ -43,7 +43,6 @@ public partial class AdvancedCatalogFindWindow : Window
             if (vm.NavigateToResultCommand.CanExecute(result))
             {
                 vm.NavigateToResultCommand.Execute(result);
-                Close(true);
                 return true;
             }
         }
@@ -51,8 +50,17 @@ public partial class AdvancedCatalogFindWindow : Window
         return false;
     }
 
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+        {
+            e.Handled = true;
+            Close();
+        }
+    }
+
     private void OnCloseClicked(object? sender, RoutedEventArgs e)
     {
-        Close(false);
+        Close();
     }
 }

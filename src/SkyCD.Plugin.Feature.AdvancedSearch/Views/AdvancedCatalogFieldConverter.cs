@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Catalog.Search;
+using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
@@ -21,9 +21,6 @@ public sealed class AdvancedCatalogFieldConverter : IValueConverter
         AdvancedCatalogField.Status or AdvancedFindSortKey.Status => SearchKeys.Text.Get(SearchKeys.Status),
         AdvancedCatalogField.CustomProperty => SearchKeys.Text.Get(SearchKeys.AdvancedFieldCustomProperty),
         AdvancedCatalogField.Metadata => SearchKeys.Text.Get(SearchKeys.AdvancedFieldMetadata),
-        AdvancedCatalogField.Location => SearchKeys.Text.Get(SearchKeys.Location),
-        AdvancedCatalogField.QuickFind => SearchKeys.Text.Get(SearchKeys.QuickFind),
-        AdvancedCatalogField.Contributed => SearchKeys.Text.Get(SearchKeys.AdvancedFilterPluginField),
         _ => value?.ToString()
     };
 

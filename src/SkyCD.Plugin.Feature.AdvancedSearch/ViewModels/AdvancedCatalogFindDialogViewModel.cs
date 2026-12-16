@@ -1,6 +1,6 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Catalog.Search;
+using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -11,6 +11,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkyCD.UI.Localization;
 
+using SkyCD.Plugin.Feature.AdvancedSearch.Search;
+
 namespace SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 
 /// <summary>
@@ -18,156 +20,20 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 /// Typed filter rows compose into one AND/OR group, validation blocks incomplete rows,
 /// and searches run off the UI thread with superseded passes cancelled and discarded.
 /// </summary>
-public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSession session)
+internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch session)
     : ObservableObject, IDisposable
 {
     public const int PageSize = 100;
     private const int MaxTake = 1000;
 
-    private bool immediateChildrenOnly;
+    private readonly CancellationTokenSource windowLifetime = new();
     private CancellationTokenSource? searchCancellation;
+    private AdvancedCatalogQuery? lastQuery;
+    private bool refreshing;
     private int searchGeneration;
     private IReadOnlyList<AdvancedSearchMatch> allMatches = [];
     private bool disposed;
-    private readonly string? initialSubtreeId = session.SubtreeId;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasScopeRoot), nameof(ScopeRootLabel))]
-    private string? scopeRootId = session.SubtreeId;
-
-    [ObservableProperty]
-    private bool searchSubtree;
-
-    [ObservableProperty]
-    private bool includeDescendants = true;
-
-    public bool HasScopeRoot => ScopeRootId is not null;
-    public string ScopeRootLabel => ScopeRootId is { } id ? session.GetSubtreeLabel(id) : string.Empty;
-
-    partial void OnSearchSubtreeChanged(bool value) => ClearResults();
-    partial void OnIncludeDescendantsChanged(bool value) => ClearResults();
-
-    public IReadOnlyList<SavedCatalogSearch> SavedSearches { get; private set; } = session.GetSavedSearches();
-
-    public bool CanSaveSearch => session.CanSave;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(UpdateSavedSearchCommand))]
-    private SavedCatalogSearch? selectedSavedSearch;
-
-    [ObservableProperty]
-    private string savedSearchName = string.Empty;
-
-    [RelayCommand]
-    private void LoadSavedSearch()
-    {
-        if (!session.CanSave || SelectedSavedSearch is null)
-        {
-            return;
-        }
-
-        try
-        {
-            var query = session.Load(SelectedSavedSearch.Id);
-            if (query.Root.Groups.Count != 0 || query.Scope.Types?.Count > 1)
-            {
-                StatusText = SearchKeys.Text.Get(SearchKeys.UnsupportedSavedSearch);
-                return;
-            }
-
-            Filters.Clear();
-            foreach (var predicate in query.Root.Predicates)
-            {
-                var row = CreateFilterRow();
-                row.SelectedContributedField = predicate.Field == AdvancedCatalogField.Contributed
-                    ? session.Fields.FirstOrDefault(field =>
-                        string.Equals(field.Key, predicate.Key, StringComparison.OrdinalIgnoreCase))
-                    : null;
-                row.SelectedField = predicate.Field;
-                row.SelectedOperator = predicate.Operator;
-                row.Key = predicate.Key ?? string.Empty;
-                row.ValueText = predicate.Operator == AdvancedCatalogOperator.OneOf
-                    ? string.Join(';', predicate.Values ?? [])
-                    : Convert.ToString(predicate.Value, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
-                Filters.Add(row);
-            }
-
-            ScopeRootId = query.Scope.RootId ?? initialSubtreeId;
-            SearchSubtree = query.Scope.RootId is not null;
-            IncludeDescendants = query.Scope.IncludeDescendants;
-            immediateChildrenOnly = query.Scope.ImmediateChildrenOnly;
-            SelectedScopeType = query.Scope.Types is { Count: > 0 } ? query.Scope.Types[0] : null;
-            SelectedCombination = query.Root.Combination;
-            SelectedSortKey = query.SortKey;
-            SortDescending = query.SortDescending;
-            SelectedDuplicateFilter = query.DuplicateFilter;
-            SelectedHashAlgorithm = query.HashAlgorithm;
-            SavedSearchName = SelectedSavedSearch.Name;
-            ClearResults();
-        }
-        catch (InvalidOperationException exception)
-        {
-            StatusText = LocalizationService.Current.DescribeException(exception);
-        }
-    }
-
-    [RelayCommand]
-    private void SaveSearch() => PersistSearch(null);
-
-    private bool CanUpdateSavedSearch() => CanSaveSearch && SelectedSavedSearch is not null;
-
-    [RelayCommand(CanExecute = nameof(CanUpdateSavedSearch))]
-    private void UpdateSavedSearch()
-    {
-        if (SelectedSavedSearch is { } selected)
-        {
-            PersistSearch(selected.Id);
-        }
-    }
-
-    private void PersistSearch(string? updateId)
-    {
-        if (!session.CanSave)
-        {
-            return;
-        }
-
-        if (!TryBuildQuery(out var query, out var error))
-        {
-            StatusText = error ?? string.Empty;
-            return;
-        }
-
-        try
-        {
-            var selectedId = SelectedSavedSearch?.Id;
-            if (updateId is not null)
-            {
-                session.Update(updateId, query);
-            }
-            else
-            {
-                session.Save(SavedSearchName, query);
-            }
-
-            var searches = session.GetSavedSearches();
-            if (!SavedSearches.SequenceEqual(searches))
-            {
-                SavedSearches = searches;
-                OnPropertyChanged(nameof(SavedSearches));
-                SelectedSavedSearch = SavedSearches.FirstOrDefault(search => search.Id == selectedId);
-            }
-        }
-        catch (InvalidOperationException exception)
-        {
-            StatusText = LocalizationService.Current.DescribeException(exception);
-        }
-    }
-
     public ObservableCollection<AdvancedCatalogFilterRowViewModel> Filters { get; } = [];
-
-    public IReadOnlyList<AdvancedCatalogField> AvailableFields { get; } =
-        [.. Enum.GetValues<AdvancedCatalogField>().Where(static field => field != AdvancedCatalogField.Location)];
 
     public IReadOnlyList<AdvancedCatalogOperator> AvailableOperators { get; } =
         Enum.GetValues<AdvancedCatalogOperator>();
@@ -291,7 +157,8 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
                 return;
             }
 
-            ApplyMatches(matches, query);
+            lastQuery = query;
+            ApplyMatches(matches);
         }
         catch (OperationCanceledException)
         {
@@ -319,6 +186,51 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
         }
     }
 
+    internal async Task RefreshResultsAsync()
+    {
+        if (disposed || IsSearching || refreshing || lastQuery is not { } query)
+        {
+            return;
+        }
+
+        refreshing = true;
+        var generation = searchGeneration;
+        try
+        {
+            var matches = await session.SearchAsync(query, windowLifetime.Token);
+            if (disposed || generation != searchGeneration || !ReferenceEquals(query, lastQuery))
+            {
+                return;
+            }
+
+            var sorted = SortMatches(matches, SelectedSortKey, SortDescending);
+            if (allMatches.SequenceEqual(sorted))
+            {
+                return;
+            }
+
+            var selectedId = SelectedResult?.Id;
+            allMatches = sorted;
+            TotalMatches = sorted.Count;
+            ResultsTruncated = DisplayedMatchCount < sorted.Count;
+            UpdatePaging(selectedId);
+        }
+        catch (OperationCanceledException) when (windowLifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            if (!disposed && generation == searchGeneration && ReferenceEquals(query, lastQuery))
+            {
+                StatusText = SearchKeys.Text.Format(SearchKeys.AdvancedFindFailed, LocalizationService.Current.DescribeException(exception));
+            }
+        }
+        finally
+        {
+            refreshing = false;
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(CanCancelSearch))]
     private void CancelSearch()
     {
@@ -329,7 +241,7 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
     private void AddFilter() => Filters.Add(CreateFilterRow());
 
     private AdvancedCatalogFilterRowViewModel CreateFilterRow() =>
-        new(session.IsValidSize) { ContributedFields = session.Fields };
+        new();
 
     [RelayCommand]
     private void RemoveFilter(AdvancedCatalogFilterRowViewModel? row)
@@ -350,9 +262,6 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
     [RelayCommand]
     private void ResetFilters()
     {
-        ScopeRootId = initialSubtreeId;
-        SearchSubtree = false;
-        IncludeDescendants = true;
         Filters.Clear();
         Filters.Add(CreateFilterRow());
         SelectedCombination = CatalogQueryCombination.All;
@@ -383,11 +292,12 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
     }
 
     [RelayCommand(CanExecute = nameof(CanNavigateToResult))]
-    private void NavigateToResult(AdvancedSearchMatch? result)
+    private async Task NavigateToResultAsync(AdvancedSearchMatch? result)
     {
-        if (result is not null)
+        if (result is not null && !await session.SelectItemAsync(result.Id))
         {
-            session.Navigate(result.Id);
+            StatusText = SearchKeys.Text.Get(SearchKeys.ResultUnavailable);
+            await RefreshResultsAsync();
         }
     }
 
@@ -430,47 +340,20 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
             predicates.Add(predicate);
         }
 
-        IReadOnlyList<CatalogRecordKind>? types = SelectedScopeType is { } scope
-            ? [scope]
-            : null;
-        query = new AdvancedCatalogQuery
-        {
-            Scope = new CatalogQueryScope
-            {
-                RootId = SearchSubtree ? ScopeRootId : null,
-                IncludeDescendants = IncludeDescendants,
-                ImmediateChildrenOnly = immediateChildrenOnly && SearchSubtree && !IncludeDescendants,
-                Types = types
-            },
-            SortKey = SelectedSortKey,
-            SortDescending = SortDescending,
-            Root = new CatalogQueryGroup
-            {
-                Combination = SelectedCombination,
-                Predicates = predicates
-            },
-            Take = MaxTake,
-            DuplicateFilter = SelectedDuplicateFilter,
-            HashAlgorithm = SelectedHashAlgorithm
-        };
+        query = new AdvancedCatalogQuery(SelectedScopeType, SelectedCombination, predicates,
+            SelectedDuplicateFilter, SelectedHashAlgorithm);
         return true;
     }
 
     private int DisplayedMatchCount => Math.Min(allMatches.Count, MaxTake);
 
-    private void ApplyMatches(IReadOnlyList<AdvancedSearchMatch> matches, AdvancedCatalogQuery query)
+    private void ApplyMatches(IReadOnlyList<AdvancedSearchMatch> matches)
     {
         allMatches = matches;
         ResultsTruncated = DisplayedMatchCount < matches.Count;
         TotalMatches = matches.Count;
         PageIndex = 0;
-        if (query.SortKey != SelectedSortKey || query.SortDescending != SortDescending)
-        {
-            ReapplySort();
-            return;
-        }
-
-        UpdatePaging();
+        ReapplySort();
     }
 
     private void ReapplySort()
@@ -479,11 +362,11 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
         UpdatePaging();
     }
 
-    private void UpdatePaging()
+    private void UpdatePaging(string? selectedId = null)
     {
         PageCount = Math.Max(1, (DisplayedMatchCount + PageSize - 1) / PageSize);
         PageIndex = Math.Min(PageIndex, PageCount - 1);
-        ApplyPage();
+        ApplyPage(selectedId);
     }
 
     internal static IReadOnlyList<AdvancedSearchMatch> SortMatches(
@@ -523,14 +406,14 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
         return sorted;
     }
 
-    private void ApplyPage()
+    private void ApplyPage(string? selectedId = null)
     {
         var matches = allMatches;
         var start = PageIndex * PageSize;
         Results = start >= DisplayedMatchCount
             ? []
             : matches.Skip(start).Take(Math.Min(PageSize, DisplayedMatchCount - start)).ToArray();
-        SelectedResult = Results.Count > 0 ? Results[0] : null;
+        SelectedResult = Results.FirstOrDefault(result => result.Id == selectedId) ?? Results.FirstOrDefault();
         PageLabel = SearchKeys.Text.Format(SearchKeys.Page, PageIndex + 1, PageCount);
         UpdatePageStatus();
         RefreshPagingCommands();
@@ -559,6 +442,7 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
 
     private void ClearResults()
     {
+        lastQuery = null;
         allMatches = [];
         Results = [];
         SelectedResult = null;
@@ -586,6 +470,8 @@ public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSes
         }
 
         disposed = true;
+        windowLifetime.Cancel();
+        windowLifetime.Dispose();
         searchCancellation?.Cancel();
         searchCancellation?.Dispose();
         searchCancellation = null;

@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Catalog.Search;
+using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System;
 using System.Globalization;
 using Avalonia.Data.Converters;

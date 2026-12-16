@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -5,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
+using SkyCD.Plugin.Feature.AdvancedSearch.Search;
 using SkyCD.SDK.Capabilities.Modal;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Services;
@@ -23,7 +25,7 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
     {
         this.catalog = catalog;
         translations.RegisterCatalog(Catalog);
-        Modal = new ModalDescriptor(ModalId, translations.Get(SearchKeys.AdvancedFind), 760, 580);
+        Modal = new ModalDescriptor(ModalId, translations.Get(SearchKeys.AdvancedFind), 760, 580, IsBlocking: false);
     }
 
     public ModalDescriptor Modal { get; }
@@ -32,13 +34,12 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
         Dispatcher.UIThread.InvokeAsync(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner } ||
-                await catalog.OpenSearchSessionAsync(cancellationToken) is not { } session)
+            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
             {
                 return new ModalOpenResult { Success = false, Error = "Advanced Search requires an open desktop catalog." };
             }
 
-            using var model = new AdvancedCatalogFindDialogViewModel(session);
+            using var model = new AdvancedCatalogFindDialogViewModel(new CatalogSearch(catalog));
             var window = new AdvancedCatalogFindWindow { DataContext = model };
             using var cancellation = cancellationToken.Register(() =>
                 Dispatcher.UIThread.Post(() =>
@@ -48,7 +49,17 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
                         window.Close();
                     }
                 }));
-            await window.ShowDialog(owner);
+            var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var refresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            refresh.Tick += async (_, _) => await model.RefreshResultsAsync();
+            window.Closed += (_, _) =>
+            {
+                refresh.Stop();
+                closed.TrySetResult();
+            };
+            window.Show(owner);
+            refresh.Start();
+            await closed.Task;
             return new ModalOpenResult { Success = true };
         });
 }
