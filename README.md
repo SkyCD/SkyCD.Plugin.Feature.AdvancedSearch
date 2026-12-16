@@ -6,7 +6,7 @@
 
 # Advanced Search
 
-Filter your catalog with several conditions at once — by name, path, extension, document type, size, status, stored metadata or a custom property — instead of one quick keyword. Matching entries appear in a list beside the catalog: click one to select it in SkyCD's Contents view while the window stays open. Results refresh on their own every few seconds, so they follow additions, renames and deletions, and the same filters can list duplicate or unique files.
+Filter your catalog with several conditions at once (by name, path, extension, document type, size, status, stored metadata or a custom property) instead of one quick keyword. Matching entries appear in a list beside the catalog: click one to select it in SkyCD's Contents view while the window stays open. Results refresh on their own every few seconds, so they follow additions, renames and deletions, and the same filters can list duplicate or unique files.
 
 ## Installation
 
@@ -30,7 +30,7 @@ Filter your catalog with several conditions at once — by name, path, extension
 4. Press **Search**. The result list shows name, path, type and status, and the status line reports how many entries matched; **Previous** and **Next** page through more than 100 matches.
 5. Click a result to select it in the catalog, or press **Enter** to open it. Keep the window open and it refreshes as the catalog changes; **Esc** closes it.
 
-To find duplicate or unique files, set **File comparison** to **Duplicates** (or **Uniques**) and pick a **Comparison algorithm** — SHA-256 or CRC32 — before searching.
+To find duplicate or unique files, set **File comparison** to **Duplicates** (or **Uniques**) and pick a **Comparison algorithm** (SHA-256 or CRC32) before searching.
 
 ## Contributing
 
