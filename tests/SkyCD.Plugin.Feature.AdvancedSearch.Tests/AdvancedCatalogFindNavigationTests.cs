@@ -18,7 +18,7 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
 public sealed class AdvancedCatalogFindNavigationTests
 {
     [AvaloniaFact]
-    public void DoubleTapOpensTheClickedRowAndIgnoresBlankSpace()
+    public void TapOpensTheClickedRowAndIgnoresBlankSpace()
     {
         var selected = MakeResult("Selected.txt");
         var clicked = MakeResult("Clicked.txt");
@@ -35,12 +35,12 @@ public sealed class AdvancedCatalogFindNavigationTests
             Dispatcher.UIThread.RunJobs();
             var list = Assert.IsType<ListBox>(window.FindControl<ListBox>("ResultsList"));
             var blankSpace = list.GetVisualDescendants().OfType<ScrollContentPresenter>().First();
-            RaiseDoubleTap(blankSpace);
+            RaiseTap(blankSpace);
             Assert.True(window.IsVisible);
             Assert.Null(opened);
 
             var row = Assert.IsType<ListBoxItem>(list.ContainerFromIndex(1));
-            RaiseDoubleTap(row);
+            RaiseTap(row);
             Assert.Equal(clicked.Id, opened);
             Assert.False(window.IsVisible);
         }
@@ -56,12 +56,12 @@ public sealed class AdvancedCatalogFindNavigationTests
     private static AdvancedSearchMatch MakeResult(string name) =>
         new(name, name, name, 0, CatalogRecordKind.File, "File", null);
 
-    private static void RaiseDoubleTap(Control source)
+    private static void RaiseTap(Control source)
     {
         var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
         var pointerArgs = new PointerReleasedEventArgs(source, pointer, source, new Point(), 0,
             new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased),
             KeyModifiers.None, MouseButton.Left);
-        source.RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, pointerArgs));
+        source.RaiseEvent(new TappedEventArgs(InputElement.TappedEvent, pointerArgs));
     }
 }

@@ -17,7 +17,7 @@ public partial class AdvancedCatalogFindWindow : Window
         Closed += (_, _) => (DataContext as AdvancedCatalogFindDialogViewModel)?.Dispose();
     }
 
-    private void OnResultsDoubleTapped(object? sender, TappedEventArgs e)
+    private void OnResultsTapped(object? sender, TappedEventArgs e)
     {
         var source = e.Source as Visual;
         var row = source as ListBoxItem ?? source?.FindAncestorOfType<ListBoxItem>();

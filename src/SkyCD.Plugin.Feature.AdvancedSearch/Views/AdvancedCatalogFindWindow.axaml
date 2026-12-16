@@ -164,7 +164,7 @@
         <ListBox x:Name="ResultsList" Grid.Row="5" ItemsSource="{Binding Results}"
                  SelectedItem="{Binding SelectedResult, Mode=TwoWay}"
                  AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.Results}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
-                 DoubleTapped="OnResultsDoubleTapped">
+                 Tapped="OnResultsTapped">
             <ListBox.Styles>
                 <Style Selector="ListBoxItem">
                     <Setter Property="AutomationProperties.Name"

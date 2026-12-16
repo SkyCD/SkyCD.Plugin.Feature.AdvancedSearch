@@ -5,7 +5,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
-using SkyCD.SDK.Capabilities.Catalog.Search;
 using SkyCD.SDK.Capabilities.Modal;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Services;
@@ -17,11 +16,14 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
     private static readonly EmbeddedTranslationCatalog Catalog = new(
         typeof(AdvancedSearchPlugin).Assembly, "SkyCD.Plugin.Feature.AdvancedSearch.Translations.");
 
-    public AdvancedSearchPlugin(ITranslationService translations)
+    private const string ModalId = "skycd.advanced-search";
+    private readonly ICatalogService catalog;
+
+    public AdvancedSearchPlugin(ITranslationService translations, ICatalogService catalog)
     {
+        this.catalog = catalog;
         translations.RegisterCatalog(Catalog);
-        Modal = new ModalDescriptor(IAdvancedSearchSession.ModalId, translations.Get(SearchKeys.AdvancedFind),
-            760, 580, InputContract: new ModalPayloadContract(IAdvancedSearchSession.ModalId, true));
+        Modal = new ModalDescriptor(ModalId, translations.Get(SearchKeys.AdvancedFind), 760, 580);
     }
 
     public ModalDescriptor Modal { get; }
@@ -30,8 +32,8 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
         Dispatcher.UIThread.InvokeAsync(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (request.Input?.Value is not IAdvancedSearchSession session ||
-                Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner } ||
+                await catalog.OpenSearchSessionAsync(cancellationToken) is not { } session)
             {
                 return new ModalOpenResult { Success = false, Error = "Advanced Search requires an open desktop catalog." };
             }

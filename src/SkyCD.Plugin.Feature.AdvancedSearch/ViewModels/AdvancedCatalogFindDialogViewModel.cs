@@ -18,7 +18,7 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 /// Typed filter rows compose into one AND/OR group, validation blocks incomplete rows,
 /// and searches run off the UI thread with superseded passes cancelled and discarded.
 /// </summary>
-public sealed partial class AdvancedCatalogFindDialogViewModel(IAdvancedSearchSession session)
+public sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearchSession session)
     : ObservableObject, IDisposable
 {
     public const int PageSize = 100;

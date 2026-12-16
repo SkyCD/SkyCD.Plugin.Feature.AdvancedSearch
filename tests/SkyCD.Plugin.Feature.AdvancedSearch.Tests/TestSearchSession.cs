@@ -7,7 +7,7 @@ using SkyCD.SDK.Capabilities.Catalog.Search;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
 
-internal sealed class TestSearchSession : IAdvancedSearchSession
+internal sealed class TestSearchSession : ICatalogSearchSession
 {
     private readonly Dictionary<string, (string Name, AdvancedCatalogQuery Query)> searches = [];
 
