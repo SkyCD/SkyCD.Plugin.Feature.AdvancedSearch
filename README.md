@@ -38,5 +38,3 @@ To find duplicate or unique files, set **File comparison** to **Duplicates** (or
 - To fix a bug or add a feature, fork the repository and open a pull request against `main`.
 - Development setup: the current .NET SDK; check out [SkyCD](https://github.com/SkyCD/SkyCD) at `main` under `.host/SkyCD` (or point the MSBuild property `SkyCDHostRoot` at that checkout); restore requires access to the SkyCD GitHub Packages feed.
 - Build and test: `dotnet build SkyCD.slnx -c Release` and `dotnet test SkyCD.slnx -c Release --no-build`.
-
-Licensed under the BSD 2-clause license in [LICENSE](LICENSE) (Copyright (c) 2004, MekDrop).
