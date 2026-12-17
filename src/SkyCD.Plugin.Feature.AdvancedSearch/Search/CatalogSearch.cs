@@ -20,7 +20,8 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
     public async Task<IReadOnlyList<AdvancedSearchMatch>> SearchAsync(
         AdvancedCatalogQuery query, CancellationToken cancellationToken)
     {
-        var records = await catalog.QueryDocuments().ToListAsync(cancellationToken).ConfigureAwait(false);
+        using var repository = catalog.GetCatalogRepository();
+        var records = await repository.QueryDocuments().ToListAsync(cancellationToken).ConfigureAwait(false);
         return await Task.Run(() => Evaluate(records, query, cancellationToken), cancellationToken).ConfigureAwait(false);
     }
 
