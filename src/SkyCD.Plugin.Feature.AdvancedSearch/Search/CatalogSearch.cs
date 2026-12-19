@@ -1,4 +1,6 @@
 using System;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -13,20 +15,20 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Search;
 
-internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
+internal sealed class CatalogSearch(ICatalogCollection catalog) : ICatalogSearch
 {
     public Task<bool> SelectItemAsync(string id) => catalog.SelectItemAsync(id);
 
     public async Task<IReadOnlyList<AdvancedSearchMatch>> SearchAsync(
         AdvancedCatalogQuery query, CancellationToken cancellationToken)
     {
-        using var repository = catalog.GetCatalogRepository();
-        var records = await repository.QueryDocuments().ToListAsync(cancellationToken).ConfigureAwait(false);
+        using var repository = catalog.Active;
+        var records = await repository.Items.ToListAsync(cancellationToken).ConfigureAwait(false);
         return await Task.Run(() => Evaluate(records, query, cancellationToken), cancellationToken).ConfigureAwait(false);
     }
 
     internal static IReadOnlyList<AdvancedSearchMatch> Evaluate(
-        IReadOnlyList<CatalogRecord> records, AdvancedCatalogQuery query, CancellationToken cancellationToken)
+        IReadOnlyList<CatalogItem> records, AdvancedCatalogQuery query, CancellationToken cancellationToken)
     {
         var candidates = query.Kind is { } kind
             ? records.Where(record => record.Kind == kind).ToArray()
@@ -53,7 +55,7 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
         return matches;
     }
 
-    private static bool Matches(CatalogRecord document, AdvancedCatalogPredicate predicate) => predicate.Field switch
+    private static bool Matches(CatalogItem document, AdvancedCatalogPredicate predicate) => predicate.Field switch
     {
         AdvancedCatalogField.Name => MatchText(StoredText(document.Name), predicate),
         AdvancedCatalogField.FullPath => MatchText(document.Path ?? document.Name, predicate),
@@ -66,11 +68,11 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
         _ => false
     };
 
-    private static bool HasKnownSize(CatalogRecord document) =>
+    private static bool HasKnownSize(CatalogItem document) =>
         !document.Properties.TryGetValue("SizeKnown", out var value) ||
         !bool.TryParse(value?.ToString(), out var known) || known;
 
-    private static bool MatchCustomProperty(CatalogRecord document, AdvancedCatalogPredicate predicate)
+    private static bool MatchCustomProperty(CatalogItem document, AdvancedCatalogPredicate predicate)
     {
         // A missing key and an empty (or all-missing) value are equivalent here:
         // persistence layers may drop empty collections, so both count as missing
@@ -189,7 +191,7 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
             MatchStoredValue(item, ExtractUnit(item) ?? unit, predicate));
     }
 
-    private static bool MatchType(CatalogRecordKind type, AdvancedCatalogPredicate predicate)
+    private static bool MatchType(CatalogItemKind type, AdvancedCatalogPredicate predicate)
     {
         var stored = type.ToString();
         return predicate.Operator switch
@@ -514,19 +516,19 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
         _ => null
     };
 
-    private static IReadOnlyList<CatalogRecord> ClassifyByDuplicateStatus(
-        IReadOnlyList<CatalogRecord> candidates,
+    private static IReadOnlyList<CatalogItem> ClassifyByDuplicateStatus(
+        IReadOnlyList<CatalogItem> candidates,
         AdvancedCatalogQuery query,
         CancellationToken cancellationToken)
     {
-        var groups = new Dictionary<(long Size, string Hash), List<CatalogRecord>>(
+        var groups = new Dictionary<(long Size, string Hash), List<CatalogItem>>(
             EqualityComparer<(long, string)>.Default);
 
         foreach (var document in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (document.Kind != CatalogRecordKind.File || !HasKnownSize(document))
+            if (document.Kind != CatalogItemKind.File || !HasKnownSize(document))
             {
                 continue;
             }
@@ -571,7 +573,7 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
     /// specified algorithm. Returns null if the hash is missing, invalid, or ambiguous.
     /// </summary>
     private static string? TryNormalizeHash(
-        CatalogRecord document,
+        CatalogItem document,
         ComparisonAlgorithm algorithm)
     {
         return algorithm switch
@@ -583,7 +585,7 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
     }
 
     private static string? TryNormalizeSha256(
-        CatalogRecord document)
+        CatalogItem document)
     {
         var raw = LookupHashValue(document, "sha256");
         if (raw is not string text)
@@ -609,7 +611,7 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
     }
 
     private static string? TryNormalizeCrc32(
-        CatalogRecord document)
+        CatalogItem document)
     {
         var raw = LookupHashValue(document, "crc32");
         if (raw is null)
@@ -681,7 +683,7 @@ internal sealed class CatalogSearch(ICatalogService catalog) : ICatalogSearch
     /// Uses case-insensitive key matching for property lookups.
     /// </summary>
     private static object? LookupHashValue(
-        CatalogRecord document,
+        CatalogItem document,
         string key)
     {
         if (TryGetValueIgnoreCase(document.Properties, key, out var propVal))
