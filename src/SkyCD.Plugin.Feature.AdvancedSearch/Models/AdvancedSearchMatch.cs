@@ -1,4 +1,5 @@
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Models;
 
@@ -11,4 +12,4 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Models;
 /// <param name="DisplayType">Display label for the type.</param>
 /// <param name="Status">Stored entry status.</param>
 public sealed record AdvancedSearchMatch(
-    string Id, string Name, string FullPath, long Size, CatalogRecordKind Kind, string DisplayType, string? Status);
+    string Id, string Name, string FullPath, long Size, CatalogItemKind Kind, string DisplayType, string? Status);

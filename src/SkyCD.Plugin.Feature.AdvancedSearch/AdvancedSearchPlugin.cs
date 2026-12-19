@@ -1,4 +1,5 @@
 using System;
+using SkyCD.SDK.Collections;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -19,9 +20,9 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
         typeof(AdvancedSearchPlugin).Assembly, "SkyCD.Plugin.Feature.AdvancedSearch.Translations.");
 
     private const string ModalId = "skycd.advanced-search";
-    private readonly ICatalogService catalog;
+    private readonly ICatalogCollection catalog;
 
-    public AdvancedSearchPlugin(ITranslationService translations, ICatalogService catalog)
+    public AdvancedSearchPlugin(ITranslationService translations, ICatalogCollection catalog)
     {
         this.catalog = catalog;
         translations.RegisterCatalog(Catalog);

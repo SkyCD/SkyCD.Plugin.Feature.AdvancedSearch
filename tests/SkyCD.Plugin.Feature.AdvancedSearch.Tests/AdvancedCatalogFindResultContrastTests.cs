@@ -1,4 +1,5 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
+using SkyCD.SDK.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
@@ -47,7 +48,7 @@ public sealed class AdvancedAdvancedSearchMatchContrastTests
     }
 
     private static AdvancedSearchMatch MakeResult(string name) =>
-        new(name, name, $"/sample/{name}", 0, CatalogRecordKind.File, "File", "Archived");
+        new(name, name, $"/sample/{name}", 0, CatalogItemKind.File, "File", "Archived");
 
     private static void AssertDetailForeground(ListBox results, int index, AdvancedSearchMatch result, bool isSelected)
     {

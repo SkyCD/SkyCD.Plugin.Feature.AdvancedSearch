@@ -1,4 +1,5 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
+using SkyCD.SDK.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
@@ -21,7 +22,7 @@ public sealed class AdvancedSearchKeyboardTests
     {
         var ownerField = new TextBox();
         var owner = new Window { Content = ownerField };
-        var match = new AdvancedSearchMatch("entry", "Fixture.txt", "Library / Fixture.txt", 0, CatalogRecordKind.File, "File", null);
+        var match = new AdvancedSearchMatch("entry", "Fixture.txt", "Library / Fixture.txt", 0, CatalogItemKind.File, "File", null);
         string? opened = null;
         using var viewModel = new AdvancedCatalogFindDialogViewModel(new TestSearchSession { OnNavigate = id => opened = id })
         {

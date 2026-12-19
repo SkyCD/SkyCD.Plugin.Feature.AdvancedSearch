@@ -1,4 +1,5 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System;
@@ -41,8 +42,8 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     public IReadOnlyList<CatalogQueryCombination> AvailableCombinations { get; } =
         Enum.GetValues<CatalogQueryCombination>();
 
-    public IReadOnlyList<CatalogRecordKind?> AvailableScopeTypes { get; } =
-        [null, .. Enum.GetValues<CatalogRecordKind>().Cast<CatalogRecordKind?>()];
+    public IReadOnlyList<CatalogItemKind?> AvailableScopeTypes { get; } =
+        [null, .. Enum.GetValues<CatalogItemKind>().Cast<CatalogItemKind?>()];
 
     public IReadOnlyList<AdvancedFindSortKey> AvailableSortKeys { get; } =
         Enum.GetValues<AdvancedFindSortKey>();
@@ -51,7 +52,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     private CatalogQueryCombination selectedCombination = CatalogQueryCombination.All;
 
     [ObservableProperty]
-    private CatalogRecordKind? selectedScopeType;
+    private CatalogItemKind? selectedScopeType;
 
     [ObservableProperty]
     private AdvancedFindSortKey selectedSortKey = AdvancedFindSortKey.FullPath;
@@ -303,7 +304,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
 
     partial void OnSelectedCombinationChanged(CatalogQueryCombination value) => ClearResults();
 
-    partial void OnSelectedScopeTypeChanged(CatalogRecordKind? value) => ClearResults();
+    partial void OnSelectedScopeTypeChanged(CatalogItemKind? value) => ClearResults();
 
     partial void OnSelectedSortKeyChanged(AdvancedFindSortKey value) => ReapplySort();
 
