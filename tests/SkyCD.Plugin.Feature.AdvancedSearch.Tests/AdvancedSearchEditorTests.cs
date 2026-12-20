@@ -38,9 +38,9 @@ public sealed class AdvancedSearchEditorTests
         await model.SearchAsync();
 
         Assert.NotNull(submitted);
-        var predicate = Assert.Single(submitted.Predicates);
+        var predicate = Assert.Single(submitted.Root.Predicates);
         Assert.Equal(new object?[] { "12", "24" }, predicate.Values);
-        Assert.Equal(CatalogItemKind.File, submitted.Kind);
+        Assert.Equal(CatalogItemKind.File, Assert.Single(submitted.Scope.Types!));
         Assert.Equal(1001, model.TotalMatches);
         Assert.True(model.ResultsTruncated);
         Assert.Equal(10, model.PageCount);

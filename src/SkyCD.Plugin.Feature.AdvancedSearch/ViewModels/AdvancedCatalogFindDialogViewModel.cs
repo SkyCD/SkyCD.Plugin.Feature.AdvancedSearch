@@ -210,7 +210,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
                 return;
             }
 
-            var sorted = SortMatches(matches, SelectedSortKey, SortDescending);
+            var sorted = SavedCatalogSearch.SortMatches(matches, SelectedSortKey, SortDescending);
             if (allMatches.SequenceEqual(sorted))
             {
                 return;
@@ -347,8 +347,15 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
             predicates.Add(predicate);
         }
 
-        query = new AdvancedCatalogQuery(SelectedScopeType, SelectedCombination, predicates,
-            SelectedDuplicateFilter, SelectedHashAlgorithm);
+        query = new AdvancedCatalogQuery
+        {
+            Scope = new CatalogQueryScope { Types = SelectedScopeType is { } kind ? [kind] : null },
+            Root = new CatalogQueryGroup { Combination = SelectedCombination, Predicates = predicates },
+            SortKey = SelectedSortKey,
+            SortDescending = SortDescending,
+            DuplicateFilter = SelectedDuplicateFilter,
+            HashAlgorithm = SelectedHashAlgorithm
+        };
         return true;
     }
 
@@ -365,7 +372,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
 
     private void ReapplySort()
     {
-        allMatches = SortMatches(allMatches, SelectedSortKey, SortDescending);
+        allMatches = SavedCatalogSearch.SortMatches(allMatches, SelectedSortKey, SortDescending);
         UpdatePaging();
     }
 
@@ -376,42 +383,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
         ApplyPage(selectedId);
     }
 
-    internal static IReadOnlyList<AdvancedSearchMatch> SortMatches(
-        IReadOnlyList<AdvancedSearchMatch> matches,
-        AdvancedFindSortKey sortKey,
-        bool descending)
-    {
-        if (matches.Count == 0)
-        {
-            return matches;
-        }
 
-        IOrderedEnumerable<AdvancedSearchMatch> ordered = sortKey switch
-        {
-            AdvancedFindSortKey.Name => matches
-                .OrderBy(static match => match.Name, StringComparer.OrdinalIgnoreCase),
-            AdvancedFindSortKey.Size => matches
-                .OrderBy(static match => match.Size),
-            AdvancedFindSortKey.Type => matches
-                .OrderBy(static match => match.Kind.ToString(), StringComparer.Ordinal),
-            AdvancedFindSortKey.Status => matches
-                .OrderBy(static match => match.Status is null, Comparer<bool>.Default)
-                .ThenBy(static match => match.Status, StringComparer.OrdinalIgnoreCase),
-            _ => matches
-                .OrderBy(static match => match.FullPath, StringComparer.OrdinalIgnoreCase)
-        };
-
-        ordered = ordered
-            .ThenBy(static match => match.FullPath, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(static match => match.Id, StringComparer.Ordinal);
-        var sorted = ordered.ToArray();
-        if (descending)
-        {
-            Array.Reverse(sorted);
-        }
-
-        return sorted;
-    }
 
     private void ApplyPage(string? selectedId = null)
     {
