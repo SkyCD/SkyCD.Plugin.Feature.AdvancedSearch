@@ -22,14 +22,13 @@
     <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.6]" PrivateAssets="all" />
     <PackageReference Include="Avalonia" Version="12.1.6" PrivateAssets="all" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" PrivateAssets="all" />
-    <ProjectReference Include="../SkyCD.Plugin.Feature.AdvancedSearch.Contracts/SkyCD.Plugin.Feature.AdvancedSearch.Contracts.csproj" PrivateAssets="all" />
     <EmbeddedResource Include="Translations/*.yaml" />
     <InternalsVisibleTo Include="SkyCD.Plugin.Feature.AdvancedSearch.Tests" />
     <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="" />
   </ItemGroup>
   <Target Name="PackPluginRuntimeFiles">
     <ItemGroup>
-      <TfmSpecificPackageFile Include="$(TargetDir)$(AssemblyName).deps.json;$(TargetDir)CommunityToolkit.Mvvm.dll;$(TargetDir)SkyCD.Plugin.Feature.AdvancedSearch.Contracts.dll"
+      <TfmSpecificPackageFile Include="$(TargetDir)$(AssemblyName).deps.json;$(TargetDir)CommunityToolkit.Mvvm.dll"
                               PackagePath="lib/$(TargetFramework)/" />
     </ItemGroup>
   </Target>

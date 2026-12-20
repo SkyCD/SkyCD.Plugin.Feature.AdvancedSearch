@@ -31,13 +31,3 @@ jobs:
       publish: ${{ github.event_name == 'push' && github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' && inputs.version != '' }}
       version: ${{ inputs.version || '' }}
       skycd-ref: main
-  contracts:
-    permissions:
-      contents: write
-      packages: write
-    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@main
-    with:
-      publish: ${{ github.event_name == 'push' && github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' && inputs.version != '' }}
-      version: ${{ inputs.version || '' }}
-      package-id: SkyCD.Plugin.Feature.AdvancedSearch.Contracts
-      skycd-ref: main

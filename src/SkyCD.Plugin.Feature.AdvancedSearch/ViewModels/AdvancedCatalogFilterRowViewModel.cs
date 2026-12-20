@@ -190,7 +190,7 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
             }
 
             if (SelectedField == AdvancedCatalogField.SizeBytes &&
-                values.Any(option => SavedCatalogSearch.ParseSizeBytes(option) is null))
+                values.Any(option => CatalogSearch.ParseSizeBytes(option) is null))
             {
                 error = SearchKeys.Text.Get(SearchKeys.AdvancedFilterInvalidSize);
                 return false;
@@ -207,7 +207,7 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
         }
 
         if (SelectedField == AdvancedCatalogField.SizeBytes && IsValueRequired &&
-            SavedCatalogSearch.ParseSizeBytes(value) is null)
+            CatalogSearch.ParseSizeBytes(value) is null)
         {
             error = SearchKeys.Text.Get(SearchKeys.AdvancedFilterInvalidSize);
             return false;
