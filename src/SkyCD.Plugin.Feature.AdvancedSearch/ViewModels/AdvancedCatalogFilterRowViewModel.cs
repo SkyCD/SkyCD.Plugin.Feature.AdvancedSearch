@@ -24,7 +24,7 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
     {
         var searchableColumns = detailsColumns.Where(column => column.SupportedExpressions.Count > 0).ToArray();
         selectedColumn = searchableColumns.FirstOrDefault();
-        Fields = [.. AllFields.Where(option => option != AdvancedCatalogField.Contributed).Cast<object>(), .. searchableColumns];
+        Fields = [.. AllFields.Where(option => option is not (AdvancedCatalogField.Contributed or AdvancedCatalogField.QuickFind)).Cast<object>(), .. searchableColumns];
     }
 
     public IReadOnlyList<object> Fields { get; }

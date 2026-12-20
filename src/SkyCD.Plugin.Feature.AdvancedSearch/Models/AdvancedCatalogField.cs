@@ -20,5 +20,7 @@ public enum AdvancedCatalogField
     /// <summary>Metadata,</summary>
     Metadata,
     /// <summary>A field supplied by an enabled catalog feature plugin.</summary>
-    Contributed
+    Contributed,
+    /// <summary>Matches Quick Find catalog paths and searchable fields.</summary>
+    QuickFind
 }
