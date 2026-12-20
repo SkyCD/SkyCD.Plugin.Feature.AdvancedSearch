@@ -1,5 +1,4 @@
 <Window xmlns="https://github.com/avaloniaui"
-        xmlns:componentText="using:SkyCD.UI.Components.Localization"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:appLoc="using:SkyCD.Plugin.Feature.AdvancedSearch.Views"
         xmlns:input="using:SkyCD.UI.Controls.Inputs"
@@ -58,9 +57,9 @@
                             Command="{Binding ResetFiltersCommand}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
-                    <Button Classes="text-action" Content="{i18n:Translate {x:Static componentText:UiKeys.Search}}"
+                    <Button Classes="text-action" Content="{i18n:Translate {x:Static appLoc:SearchKeys.Search}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
                             Command="{Binding SearchCommand}" IsDefault="True" />
-                    <Button Classes="text-action" Content="{i18n:Translate {x:Static componentText:UiKeys.Cancel}}"
+                    <Button Classes="text-action" Content="{i18n:Translate {x:Static appLoc:SearchKeys.Cancel}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
                             Command="{Binding CancelSearchCommand}" />
                 </StackPanel>
             </WrapPanel>
@@ -92,7 +91,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <input:LabeledSelect ItemsSource="{Binding Fields}"
-                                             SelectedValue="{Binding SelectedField}"
+                                             SelectedValue="{Binding SelectedFieldOption}"
+                                             ToolTip.Tip="{Binding SelectedFieldOption, Converter={StaticResource FieldLabel}}"
                                              AutomationProperties.Name="{i18n:Translate {x:Static appLoc:SearchKeys.FilterField}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
                                              DisplayMemberBinding="{ReflectionBinding Converter={StaticResource FieldLabel}}" />
                         <input:LabeledSelect Grid.Column="1"
@@ -176,7 +176,7 @@
                     IsEnabled="{Binding HasSelectedResult}"
                     Click="OnOpenResultClicked" />
             <Button Classes="text-action" Grid.Column="2"
-                    Content="{i18n:Translate {x:Static componentText:UiKeys.Close}}" Click="OnCloseClicked" />
+                    Content="{i18n:Translate {x:Static appLoc:SearchKeys.Close}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" Click="OnCloseClicked" />
         </Grid>
     </Grid>
 </Window>

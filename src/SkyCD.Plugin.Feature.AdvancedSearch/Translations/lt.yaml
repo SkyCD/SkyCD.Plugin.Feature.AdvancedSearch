@@ -25,6 +25,9 @@ dialog:
     match_mode: Atitiktis
     search_scope_all: Visi
     scope: Sritis
+    search: Ieškoti
+    cancel: Atšaukti
+    close: Uždaryti
     add_filter: Pridėti filtrą
     clear_filters: Išvalyti
     reset_filters: Atkurti

@@ -39,37 +39,34 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.95, 3.0.0-alpha.95]",
-        "resolved": "3.0.0-alpha.95",
-        "contentHash": "JRxw8vLy5wsn42BtrIvaMhJi9+ZHKyCPPsly+y5jO5KwBWVe42KnZ6haIhBiLCb3DuUmJWW1vosVUhaCOTLwJQ=="
+        "requested": "[3.0.0-alpha.100, 3.0.0-alpha.100]",
+        "resolved": "3.0.0-alpha.100",
+        "contentHash": "FgUkhlp7JrYMW338+y5Obb2pUF0C1Jx3WHh2qQOuPLggqw0WbZlTSqfuneMhE5Ysb3AUoUPQTviCQk8b5JX0hQ=="
       },
       "SkyCD.UI.Components": {
         "type": "Direct",
-        "requested": "[0.1.0-alpha.15, 0.1.0-alpha.15]",
-        "resolved": "0.1.0-alpha.15",
-        "contentHash": "G54n+92Jc1ZwRWYtxrGCiGc0nOsM7yIJJLnYwig0DAz5nrRzMQ6PvLNQfHIRWrBh1JtkiuI9Zxn4JbSNsdZiiQ==",
+        "requested": "[0.2.1, 0.2.1]",
+        "resolved": "0.2.1",
+        "contentHash": "1/R7xeqYxkLpMz7tHW3JnZhSElrL6xucoJch8QC/hd8VkzTE26xwohnlMddskZEjBybseoAkJX4Y6byW5OExQg==",
         "dependencies": {
           "Avalonia": "12.1.6",
           "Avalonia.Skia": "12.1.6",
           "IconPacks.Avalonia.Core": "2.0.0",
           "IconPacks.Avalonia.Lucide": "2.0.0",
-          "SkyCD.Lookup.Twemoji": "0.1.0",
-          "SkyCD.SDK": "[3.0.0-alpha.79]",
-          "SkyCD.UI.Imaging": "0.1.2",
-          "SkyCD.UI.Localization": "[0.1.0-alpha.5]",
+          "SkyCD.Lookup.Twemoji": "0.1.3",
+          "SkyCD.UI.Imaging": "0.1.3",
           "SkyCD.UI.Sounds": "[0.1.0]"
         }
       },
       "SkyCD.UI.Localization": {
         "type": "Direct",
-        "requested": "[0.1.0-alpha.5, 0.1.0-alpha.5]",
-        "resolved": "0.1.0-alpha.5",
-        "contentHash": "lQMr8axlmHNuV6zZXQJ/9zZuXzEKSLzellfGAxlYoMjMUuaVXnz05xzVco+3SQ9F2WAziePvzrTEY0VOwqQBDA==",
+        "requested": "[0.1.0-alpha.6, 0.1.0-alpha.6]",
+        "resolved": "0.1.0-alpha.6",
+        "contentHash": "JVHnNGg7ZONFmAOmRzN9830u9cuCXQHDPDHbER8cVYTVGu505iqGmHlbzWWIh25hXhWfJiMe7Wm5GFUs7pSLUw==",
         "dependencies": {
           "Avalonia": "12.1.6",
           "I18Next.Net": "2.0.0",
           "I18Next.Net.Yaml": "2.0.0",
-          "SkyCD.SDK": "[3.0.0-alpha.79]",
           "SmartFormat": "3.6.2",
           "YamlDotNet": "18.1.0"
         }
@@ -342,16 +339,16 @@
       },
       "SkyCD.Lookup.Twemoji": {
         "type": "Transitive",
-        "resolved": "0.1.0",
-        "contentHash": "7VLu6DOqSc2AE8OmNLaEGCWRQ9BnqR9nwNwzgSNN3y0mIsSvO/Nc26zepPLAGU27Mn8im/Ngr+j4VhWWlgu2jQ==",
+        "resolved": "0.1.3",
+        "contentHash": "2zlW/rJI2kmsFtwOrUuo0t3uOig59mIxVmxC6pjOZXzq3QOi0T189nrrM4of8Tw75leARKEdhf+KBwPi01QKbw==",
         "dependencies": {
           "IconifyBundle.Twemoji": "0.3.1"
         }
       },
       "SkyCD.UI.Imaging": {
         "type": "Transitive",
-        "resolved": "0.1.2",
-        "contentHash": "ZcfMxz0RtwQ6qlXeLBTU7GxVAXK+GrcSUOCyoUSL9/B2OPhW7lG1azgTRQzFMcJJoQ1vnbJBcJ1Ur1AoMotGzA==",
+        "resolved": "0.1.3",
+        "contentHash": "qU+CktVUl3ioqm+RJw1n8OiXTAq6ckgKaiBbhHgGxplN4toU72XzzBFig0SIFx5aemR0bfBcM9wS08YiYrD+Pg==",
         "dependencies": {
           "Avalonia": "12.1.6",
           "Avalonia.Skia": "12.1.6",

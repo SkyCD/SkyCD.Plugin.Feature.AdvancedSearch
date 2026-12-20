@@ -15,20 +15,24 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Search;
 
-internal sealed class CatalogSearch(ICatalogCollection catalog) : ICatalogSearch
+internal sealed class CatalogSearch(ICatalogCollection catalog, IUserInterfaceService userInterface) : ICatalogSearch
 {
+    public IReadOnlyList<IDetailsColumn> AvailableDetailsColumns => userInterface.AvailableDetailsColumns;
+
     public Task<bool> SelectItemAsync(string id) => catalog.SelectItemAsync(id);
 
     public async Task<IReadOnlyList<AdvancedSearchMatch>> SearchAsync(
         AdvancedCatalogQuery query, CancellationToken cancellationToken)
     {
+        var columns = AvailableDetailsColumns;
         using var repository = catalog.Active;
         var records = await repository.Items.ToListAsync(cancellationToken).ConfigureAwait(false);
-        return await Task.Run(() => Evaluate(records, query, cancellationToken), cancellationToken).ConfigureAwait(false);
+        return await Task.Run(() => Evaluate(records, query, cancellationToken, columns), cancellationToken).ConfigureAwait(false);
     }
 
     internal static IReadOnlyList<AdvancedSearchMatch> Evaluate(
-        IReadOnlyList<CatalogItem> records, AdvancedCatalogQuery query, CancellationToken cancellationToken)
+        IReadOnlyList<CatalogItem> records, AdvancedCatalogQuery query, CancellationToken cancellationToken,
+        IReadOnlyList<IDetailsColumn>? detailsColumns = null)
     {
         var candidates = query.Kind is { } kind
             ? records.Where(record => record.Kind == kind).ToArray()
@@ -38,13 +42,14 @@ internal sealed class CatalogSearch(ICatalogCollection catalog) : ICatalogSearch
             candidates = ClassifyByDuplicateStatus(candidates, query, cancellationToken);
         }
 
+        var columnMatches = BuildColumnMatches(candidates, query, detailsColumns ?? [], cancellationToken);
         var matches = new List<AdvancedSearchMatch>();
         foreach (var record in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var matchesQuery = query.Combination == CatalogQueryCombination.All
-                ? query.Predicates.All(predicate => Matches(record, predicate))
-                : query.Predicates.Count == 0 || query.Predicates.Any(predicate => Matches(record, predicate));
+                ? query.Predicates.All(predicate => Matches(record, predicate, columnMatches))
+                : query.Predicates.Count == 0 || query.Predicates.Any(predicate => Matches(record, predicate, columnMatches));
             if (matchesQuery)
             {
                 matches.Add(new AdvancedSearchMatch(record.Id, record.Name, record.Path ?? record.Name, record.Size,
@@ -55,18 +60,68 @@ internal sealed class CatalogSearch(ICatalogCollection catalog) : ICatalogSearch
         return matches;
     }
 
-    private static bool Matches(CatalogItem document, AdvancedCatalogPredicate predicate) => predicate.Field switch
+    private static bool Matches(CatalogItem document, AdvancedCatalogPredicate predicate,
+        IReadOnlyDictionary<AdvancedCatalogPredicate, HashSet<string>> columnMatches) => predicate.Field switch
+        {
+            AdvancedCatalogField.Name => MatchText(StoredText(document.Name), predicate),
+            AdvancedCatalogField.FullPath => MatchText(document.Path ?? document.Name, predicate),
+            AdvancedCatalogField.Extension => MatchText(StoredText(Path.GetExtension(document.Name).TrimStart('.')), predicate),
+            AdvancedCatalogField.DocumentType => MatchType(document.Kind, predicate),
+            AdvancedCatalogField.SizeBytes => MatchNumber((decimal)document.Size, HasKnownSize(document), predicate, ParseSizeBytes),
+            AdvancedCatalogField.Status => MatchText(StoredText(document.Status), predicate),
+            AdvancedCatalogField.CustomProperty => MatchCustomProperty(document, predicate),
+            AdvancedCatalogField.Metadata => MatchMetadata(document.Properties, predicate),
+            AdvancedCatalogField.Contributed => columnMatches[predicate].Contains(document.Id),
+            _ => false
+        };
+
+    private static IReadOnlyDictionary<AdvancedCatalogPredicate, HashSet<string>> BuildColumnMatches(
+        IReadOnlyList<CatalogItem> candidates, AdvancedCatalogQuery query, IReadOnlyList<IDetailsColumn> columns,
+        CancellationToken cancellationToken)
     {
-        AdvancedCatalogField.Name => MatchText(StoredText(document.Name), predicate),
-        AdvancedCatalogField.FullPath => MatchText(document.Path ?? document.Name, predicate),
-        AdvancedCatalogField.Extension => MatchText(StoredText(Path.GetExtension(document.Name).TrimStart('.')), predicate),
-        AdvancedCatalogField.DocumentType => MatchType(document.Kind, predicate),
-        AdvancedCatalogField.SizeBytes => MatchNumber((decimal)document.Size, HasKnownSize(document), predicate, ParseSizeBytes),
-        AdvancedCatalogField.Status => MatchText(StoredText(document.Status), predicate),
-        AdvancedCatalogField.CustomProperty => MatchCustomProperty(document, predicate),
-        AdvancedCatalogField.Metadata => MatchMetadata(document.Properties, predicate),
-        _ => false
-    };
+        var byKey = columns.DistinctBy(column => column.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(column => column.Key, StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<AdvancedCatalogPredicate, HashSet<string>>();
+        foreach (var predicate in query.Predicates.Where(predicate => predicate.Field == AdvancedCatalogField.Contributed).Distinct())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var matches = new HashSet<string>(StringComparer.Ordinal);
+            result.Add(predicate, matches);
+            if (predicate.Key is null || !byKey.TryGetValue(predicate.Key, out var column))
+            {
+                if (predicate.Operator == AdvancedCatalogOperator.IsMissing)
+                {
+                    matches.UnionWith(candidates.Select(item => item.Id));
+                }
+
+                continue;
+            }
+
+            var comparison = predicate.Operator == AdvancedCatalogOperator.OneOf
+                ? CatalogComparisonMethod.Equals
+                : Enum.Parse<CatalogComparisonMethod>(predicate.Operator.ToString());
+            var terms = predicate.Operator == AdvancedCatalogOperator.OneOf
+                ? (predicate.Values ?? []).OfType<string>()
+                : new[] { Convert.ToString(predicate.Value, CultureInfo.InvariantCulture) ?? string.Empty };
+            foreach (var term in terms)
+            {
+                var filter = column.BuildFilter(comparison, term);
+                foreach (var item in candidates.AsQueryable().Where(item => CheckCancellation(cancellationToken)).Where(filter))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    matches.Add(item.Id);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static bool CheckCancellation(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return true;
+    }
 
     private static bool HasKnownSize(CatalogItem document) =>
         !document.Properties.TryGetValue("SizeKnown", out var value) ||

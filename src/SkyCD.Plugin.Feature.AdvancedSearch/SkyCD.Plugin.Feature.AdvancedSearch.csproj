@@ -19,7 +19,7 @@
   <ItemGroup>
     <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" PrivateAssets="all" />
     <PackageReference Include="SkyCD.UI.Components" Version="[$(SkyCdUiComponentsVersion)]" PrivateAssets="all" />
-    <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.5]" PrivateAssets="all" />
+    <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.6]" PrivateAssets="all" />
     <PackageReference Include="Avalonia" Version="12.1.6" PrivateAssets="all" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" PrivateAssets="all" />
     <EmbeddedResource Include="Translations/*.yaml" />

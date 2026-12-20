@@ -18,5 +18,7 @@ public enum AdvancedCatalogField
     /// <summary>CustomProperty,</summary>
     CustomProperty,
     /// <summary>Metadata,</summary>
-    Metadata
+    Metadata,
+    /// <summary>A field supplied by an enabled catalog feature plugin.</summary>
+    Contributed
 }

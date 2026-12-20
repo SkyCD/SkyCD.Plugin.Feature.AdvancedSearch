@@ -17,6 +17,37 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
 public sealed class AdvancedCatalogFindFieldLabelTests
 {
     [AvaloniaTheory]
+    [InlineData("en")]
+    [InlineData("lt")]
+    public void ContributedFieldSelectorFitsAtMinimumWindowSize(string language)
+    {
+        var localization = LocalizationService.Current;
+        var originalCulture = localization.CurrentCulture;
+        localization.SetCulture(CultureInfo.GetCultureInfo(language));
+        var column = new ContributedSearchTests.TestColumn(language == "lt" ? "Vėluojančios paskolos" : "Overdue catalog loans");
+        using var viewModel = new AdvancedCatalogFindDialogViewModel(new TestSearchSession { AvailableDetailsColumns = [column] });
+        viewModel.AddFilterCommand.Execute(null);
+        var row = Assert.Single(viewModel.Filters);
+        row.SelectedField = AdvancedCatalogField.Contributed;
+        var window = new AdvancedCatalogFindWindow { DataContext = viewModel, Width = 640, Height = 440 };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var selector = Assert.Single(window.GetVisualDescendants().OfType<LabeledSelect>(),
+                control => ReferenceEquals(control.SelectedValue, column));
+            Assert.True(selector.IsVisible);
+            Assert.True(selector.Bounds.Width > 0);
+            Assert.Contains(selector.GetVisualDescendants().OfType<TextBlock>(), label => label.Text == column.Title);
+        }
+        finally
+        {
+            window.Close();
+            localization.SetCulture(originalCulture);
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData("en", "Size (bytes)", "Full path")]
     [InlineData("lt", "Dydis (baitais)", "Visas kelias")]
     public void FilterAndSortDisplayLocalizedLabelsWhileKeepingTheirIdentifiers(

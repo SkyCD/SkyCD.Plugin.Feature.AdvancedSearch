@@ -5,7 +5,6 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Themes.Simple;
 using SkyCD.Plugin.Feature.AdvancedSearch;
 using SkyCD.SDK.Localization;
-using SkyCD.UI.Components.Localization;
 using SkyCD.UI.Localization;
 using SkyCD.UI.Styles;
 
@@ -17,9 +16,9 @@ public static class TestAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp()
     {
-        ComponentTranslations.Register(LocalizationService.Current);
-        TranslationCatalogRegistration.Register(LocalizationService.Current, SearchKeys.Namespace,
-            [new EmbeddedTranslationCatalog(typeof(AdvancedSearchPlugin).Assembly, "SkyCD.Plugin.Feature.AdvancedSearch.Translations.")]);
+        var catalog = new EmbeddedTranslationCatalog(typeof(AdvancedSearchPlugin).Assembly,
+            "SkyCD.Plugin.Feature.AdvancedSearch.Translations.");
+        LocalizationService.Current.Register(SearchKeys.Namespace, catalog.GetCatalog);
         return AppBuilder.Configure<TestApplication>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
     }
 

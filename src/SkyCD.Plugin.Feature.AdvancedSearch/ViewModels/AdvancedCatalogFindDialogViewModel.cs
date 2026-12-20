@@ -1,6 +1,7 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.SDK.Models;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Capabilities.Catalog.Exceptions;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System;
 using System.Collections.Generic;
@@ -172,7 +173,12 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
         {
             if (!disposed && generation == searchGeneration)
             {
-                StatusText = SearchKeys.Text.Format(SearchKeys.AdvancedFindFailed, LocalizationService.Current.DescribeException(exception));
+                if (exception is UnsupportedCatalogComparisonException)
+                {
+                    ClearResults();
+                }
+
+                StatusText = SearchKeys.Text.Format(SearchKeys.AdvancedFindFailed, SearchKeys.DescribeException(exception));
             }
         }
         finally
@@ -223,7 +229,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
         {
             if (!disposed && generation == searchGeneration && ReferenceEquals(query, lastQuery))
             {
-                StatusText = SearchKeys.Text.Format(SearchKeys.AdvancedFindFailed, LocalizationService.Current.DescribeException(exception));
+                StatusText = SearchKeys.Text.Format(SearchKeys.AdvancedFindFailed, SearchKeys.DescribeException(exception));
             }
         }
         finally
@@ -242,7 +248,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     private void AddFilter() => Filters.Add(CreateFilterRow());
 
     private AdvancedCatalogFilterRowViewModel CreateFilterRow() =>
-        new();
+        new(session.AvailableDetailsColumns);
 
     [RelayCommand]
     private void RemoveFilter(AdvancedCatalogFilterRowViewModel? row)

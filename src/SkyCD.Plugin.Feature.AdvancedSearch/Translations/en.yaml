@@ -25,6 +25,9 @@ dialog:
     match_mode: Match
     search_scope_all: All
     scope: Scope
+    search: Search
+    cancel: Cancel
+    close: Close
     add_filter: Add filter
     clear_filters: Clear
     reset_filters: Reset
