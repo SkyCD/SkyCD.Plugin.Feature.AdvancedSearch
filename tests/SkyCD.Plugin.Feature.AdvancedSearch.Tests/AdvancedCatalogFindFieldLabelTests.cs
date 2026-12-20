@@ -25,7 +25,7 @@ public sealed class AdvancedCatalogFindFieldLabelTests
         var originalCulture = localization.CurrentCulture;
         localization.SetCulture(CultureInfo.GetCultureInfo(language));
         var column = new ContributedSearchTests.TestColumn(language == "lt" ? "Vėluojančios paskolos" : "Overdue catalog loans");
-        using var viewModel = new AdvancedCatalogFindDialogViewModel(new TestSearchSession { SearchFields = [column] });
+        using var viewModel = new AdvancedCatalogFindDialogViewModel(new TestSearchSession { AvailableDetailsColumns = [column] });
         viewModel.AddFilterCommand.Execute(null);
         var row = Assert.Single(viewModel.Filters);
         row.SelectedField = AdvancedCatalogField.Contributed;

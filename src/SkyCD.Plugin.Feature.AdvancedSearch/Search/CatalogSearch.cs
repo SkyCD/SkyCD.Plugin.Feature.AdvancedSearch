@@ -17,14 +17,14 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Search;
 
 internal sealed class CatalogSearch(ICatalogCollection catalog, IUserInterfaceService userInterface) : ICatalogSearch
 {
-    public IReadOnlyList<IDetailsColumn> SearchFields => userInterface.SearchFields;
+    public IReadOnlyList<IDetailsColumn> AvailableDetailsColumns => userInterface.AvailableDetailsColumns;
 
     public Task<bool> SelectItemAsync(string id) => catalog.SelectItemAsync(id);
 
     public async Task<IReadOnlyList<AdvancedSearchMatch>> SearchAsync(
         AdvancedCatalogQuery query, CancellationToken cancellationToken)
     {
-        var columns = SearchFields;
+        var columns = AvailableDetailsColumns;
         using var repository = catalog.Active;
         var records = await repository.Items.ToListAsync(cancellationToken).ConfigureAwait(false);
         return await Task.Run(() => Evaluate(records, query, cancellationToken, columns), cancellationToken).ConfigureAwait(false);

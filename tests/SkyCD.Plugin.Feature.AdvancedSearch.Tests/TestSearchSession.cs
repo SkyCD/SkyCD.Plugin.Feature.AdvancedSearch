@@ -10,7 +10,7 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
 
 internal sealed class TestSearchSession : ICatalogSearch
 {
-    public IReadOnlyList<IDetailsColumn> SearchFields { get; init; } = [];
+    public IReadOnlyList<IDetailsColumn> AvailableDetailsColumns { get; init; } = [];
 
     public Func<AdvancedCatalogQuery, CancellationToken, Task<IReadOnlyList<AdvancedSearchMatch>>>? OnSearch { get; init; }
 
