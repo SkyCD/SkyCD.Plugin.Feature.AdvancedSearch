@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Headless.XUnit;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
@@ -16,7 +17,7 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;
 
 public sealed class ContributedSearchTests
 {
-    [Fact]
+    [AvaloniaFact]
     public async Task PluginFilterCombinesWithBuiltInFields()
     {
         var column = new TestColumn();
