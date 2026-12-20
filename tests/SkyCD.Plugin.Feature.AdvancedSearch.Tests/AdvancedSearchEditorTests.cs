@@ -49,6 +49,33 @@ public sealed class AdvancedSearchEditorTests
     }
 
     [Fact]
+    public void QueryEditorRetainsSavedScopeAndUsesEditablePredicates()
+    {
+        using var model = new AdvancedCatalogFindDialogViewModel(new TestSearchSession());
+        var query = new AdvancedCatalogQuery
+        {
+            Version = 1,
+            Scope = new CatalogQueryScope { RootId = "folder", ImmediateChildrenOnly = true, IncludeDescendants = false },
+            Root = new CatalogQueryGroup
+            {
+                Predicates = [new AdvancedCatalogPredicate
+            {
+                Field = AdvancedCatalogField.QuickFind, Operator = AdvancedCatalogOperator.Contains, Value = "old"
+            }]
+            }
+        };
+        model.InitializeQueryEditor(query);
+        Assert.True(model.IsQueryEditor);
+        var row = Assert.Single(model.Filters);
+        Assert.Equal(AdvancedCatalogField.QuickFind, row.SelectedField);
+        row.ValueText = "new";
+        Assert.True(model.TryAcceptQuery(out var updated));
+        Assert.Equal(query.Scope, updated.Scope);
+        Assert.Equal(1, updated.Version);
+        Assert.Equal("new", Assert.Single(updated.Root.Predicates).Value);
+    }
+
+    [Fact]
     public async Task InvalidSizeKeepsTheQueryFromReachingTheHost()
     {
         var session = new TestSearchSession

@@ -20,7 +20,7 @@ public static class CatalogSearchQueryJson
     public static string Serialize(AdvancedCatalogQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        SavedCatalogSearch.Validate(query);
+        CatalogSearch.Validate(query);
         return JsonSerializer.Serialize(query, Options);
     }
 
@@ -47,7 +47,7 @@ public static class CatalogSearchQueryJson
         query = query with { Root = NormalizeGroup(query.Root) };
         try
         {
-            SavedCatalogSearch.Validate(query);
+            CatalogSearch.Validate(query);
         }
         catch (InvalidCatalogSearchQueryException exception)
         {

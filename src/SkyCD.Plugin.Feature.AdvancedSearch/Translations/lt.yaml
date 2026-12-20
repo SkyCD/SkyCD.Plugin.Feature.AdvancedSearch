@@ -27,6 +27,8 @@ dialog:
     scope: Sritis
     search: Ieškoti
     cancel: Atšaukti
+    use_query: Naudoti paiešką
+    quick_find_field: Greitoji paieška
     close: Uždaryti
     add_filter: Pridėti filtrą
     clear_filters: Išvalyti

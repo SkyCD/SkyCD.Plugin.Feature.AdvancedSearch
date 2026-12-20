@@ -16,6 +16,5 @@
     <PackageReference Include="xunit.v3" Version="[3.2.2]" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
     <ProjectReference Include="../../src/SkyCD.Plugin.Feature.AdvancedSearch/SkyCD.Plugin.Feature.AdvancedSearch.csproj" />
-    <ProjectReference Include="../../src/SkyCD.Plugin.Feature.AdvancedSearch.Contracts/SkyCD.Plugin.Feature.AdvancedSearch.Contracts.csproj" />
   </ItemGroup>
 </Project>

@@ -35,6 +35,35 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     private int searchGeneration;
     private IReadOnlyList<AdvancedSearchMatch> allMatches = [];
     private bool disposed;
+    private AdvancedCatalogQuery? initialQuery;
+    public bool IsQueryEditor { get; private set; }
+
+    internal void InitializeQueryEditor(AdvancedCatalogQuery? query)
+    {
+        IsQueryEditor = true;
+        initialQuery = query;
+        if (query is null) return;
+        SelectedScopeType = query.Scope.Types is { Count: 1 } types ? types[0] : null;
+        SelectedCombination = query.Root.Combination;
+        SelectedSortKey = query.SortKey;
+        SortDescending = query.SortDescending;
+        SelectedDuplicateFilter = query.DuplicateFilter;
+        SelectedHashAlgorithm = query.HashAlgorithm;
+        foreach (var predicate in query.Root.Predicates)
+        {
+            var row = CreateFilterRow();
+            row.LoadPredicate(predicate);
+            Filters.Add(row);
+        }
+    }
+
+    internal bool TryAcceptQuery(out AdvancedCatalogQuery query)
+    {
+        if (TryBuildQuery(out query, out var error)) return true;
+        StatusText = error ?? SearchKeys.Text.Get(SearchKeys.AdvancedFindHint);
+        return false;
+    }
+
     public ObservableCollection<AdvancedCatalogFilterRowViewModel> Filters { get; } = [];
 
     public IReadOnlyList<AdvancedCatalogOperator> AvailableOperators { get; } =
@@ -248,7 +277,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     private void AddFilter() => Filters.Add(CreateFilterRow());
 
     private AdvancedCatalogFilterRowViewModel CreateFilterRow() =>
-        new(session.AvailableDetailsColumns);
+        new(session.AvailableDetailsColumns, IsQueryEditor);
 
     [RelayCommand]
     private void RemoveFilter(AdvancedCatalogFilterRowViewModel? row)
@@ -263,6 +292,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     private void ClearFilters()
     {
         Filters.Clear();
+        if (initialQuery is not null) initialQuery = initialQuery with { Root = initialQuery.Root with { Groups = [] } };
         ClearResults();
     }
 
@@ -270,6 +300,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     private void ResetFilters()
     {
         Filters.Clear();
+        initialQuery = null;
         Filters.Add(CreateFilterRow());
         SelectedCombination = CatalogQueryCombination.All;
         SelectedScopeType = null;
@@ -349,8 +380,12 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
 
         query = new AdvancedCatalogQuery
         {
-            Scope = new CatalogQueryScope { Types = SelectedScopeType is { } kind ? [kind] : null },
-            Root = new CatalogQueryGroup { Combination = SelectedCombination, Predicates = predicates },
+            Version = initialQuery?.Version ?? AdvancedCatalogQuery.CurrentVersion,
+            Scope = (initialQuery?.Scope ?? new CatalogQueryScope()) with
+            {
+                Types = SelectedScopeType is { } kind ? [kind] : initialQuery?.Scope.Types is { Count: > 1 } types ? types : null
+            },
+            Root = new CatalogQueryGroup { Combination = SelectedCombination, Predicates = predicates, Groups = initialQuery?.Root.Groups ?? [] },
             SortKey = SelectedSortKey,
             SortDescending = SortDescending,
             DuplicateFilter = SelectedDuplicateFilter,
