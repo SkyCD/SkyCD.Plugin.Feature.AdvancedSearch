@@ -1,9 +1,29 @@
+using System;
+using SkyCD.SDK.Localization;
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Views;
 
 public static class SearchKeys
 {
+    internal static string DescribeException(Exception exception)
+    {
+        var key = ExceptionTranslationKey.FromType(exception.GetType());
+        var arguments = ExceptionTranslationKey.GetArguments(exception);
+        var text = Text.Format(key, arguments);
+        if (text != key)
+        {
+            return text;
+        }
+
+        var coreText = LocalizationService.Current.ForNamespace("core").Format(key, arguments);
+        return coreText != key ? coreText : exception.Message;
+    }
+
+    public const string Search = "dialog.advanced_search.search";
+    public const string Cancel = "dialog.advanced_search.cancel";
+    public const string Close = "dialog.advanced_search.close";
+
     public const string ResultUnavailable = "message.advanced_search.result_unavailable";
     public const string Namespace = "plugins.feature.advancedsearch";
     internal static readonly ILocalizationScope Text = LocalizationService.Current.ForNamespace(Namespace);

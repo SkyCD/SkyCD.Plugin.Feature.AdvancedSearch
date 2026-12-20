@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
+using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 
@@ -17,7 +18,39 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
 {
     private static readonly AdvancedCatalogField[] AllFields = Enum.GetValues<AdvancedCatalogField>();
 
-    public IReadOnlyList<AdvancedCatalogField> Fields => AllFields;
+    public AdvancedCatalogFilterRowViewModel() : this([]) { }
+
+    internal AdvancedCatalogFilterRowViewModel(IReadOnlyList<IDetailsColumn> detailsColumns)
+    {
+        var searchableColumns = detailsColumns.Where(column => column.SupportedExpressions.Count > 0).ToArray();
+        selectedColumn = searchableColumns.FirstOrDefault();
+        Fields = [.. AllFields.Where(option => option != AdvancedCatalogField.Contributed).Cast<object>(), .. searchableColumns];
+    }
+
+    public IReadOnlyList<object> Fields { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedFieldOption))]
+    private IDetailsColumn? selectedColumn;
+
+    public object? SelectedFieldOption
+    {
+        get => IsContributed ? SelectedColumn : SelectedField;
+        set
+        {
+            if (value is IDetailsColumn column)
+            {
+                SelectedColumn = column;
+                SelectedField = AdvancedCatalogField.Contributed;
+            }
+            else if (value is AdvancedCatalogField builtInField)
+            {
+                SelectedField = builtInField;
+            }
+        }
+    }
+
+    public bool IsContributed => SelectedField == AdvancedCatalogField.Contributed;
 
     private static readonly AdvancedCatalogOperator[] AllOperators = Enum.GetValues<AdvancedCatalogOperator>();
     private static readonly AdvancedCatalogOperator[] TextOperators = AllOperators
@@ -29,6 +62,11 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
     {
         get
         {
+            if (IsContributed)
+            {
+                return GetContributedOperators();
+            }
+
             var compatible = SelectedField switch
             {
                 AdvancedCatalogField.Name or AdvancedCatalogField.FullPath or AdvancedCatalogField.Extension
@@ -61,8 +99,14 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
     partial void OnSelectedFieldChanged(AdvancedCatalogField value)
     {
         OnPropertyChanged(nameof(IsKeyed));
+        OnPropertyChanged(nameof(IsContributed));
+        OnPropertyChanged(nameof(SelectedFieldOption));
         OnPropertyChanged(nameof(Operators));
-        if (value is AdvancedCatalogField.SizeBytes)
+        if (IsContributed)
+        {
+            SelectSupportedOperator();
+        }
+        else if (value is AdvancedCatalogField.SizeBytes)
         {
             SelectedOperator = AdvancedCatalogOperator.Equals;
         }
@@ -72,6 +116,34 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
             or AdvancedCatalogOperator.LessThanOrEqual)
         {
             SelectedOperator = AdvancedCatalogOperator.Contains;
+        }
+    }
+
+    partial void OnSelectedColumnChanged(IDetailsColumn? value)
+    {
+        if (IsContributed)
+        {
+            OnPropertyChanged(nameof(Operators));
+            SelectSupportedOperator();
+        }
+    }
+
+    private IReadOnlyList<AdvancedCatalogOperator> GetContributedOperators()
+    {
+        var supported = SelectedColumn?.SupportedExpressions ?? [];
+        return AllOperators.Where(op => op == AdvancedCatalogOperator.OneOf
+            ? supported.Contains(CatalogComparisonMethod.Equals)
+            : Enum.TryParse<CatalogComparisonMethod>(op.ToString(), out var comparison) && supported.Contains(comparison)).ToArray();
+    }
+
+    private void SelectSupportedOperator()
+    {
+        var operators = GetContributedOperators();
+        if (operators.Count > 0 && !operators.Contains(SelectedOperator))
+        {
+            SelectedOperator = operators.Contains(AdvancedCatalogOperator.IsPresent)
+                ? AdvancedCatalogOperator.IsPresent
+                : operators[0];
         }
     }
 
@@ -90,8 +162,8 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
     {
         predicate = null;
         error = null;
-        var key = Key?.Trim() ?? string.Empty;
-        if (IsKeyed && string.IsNullOrWhiteSpace(key))
+        var key = IsContributed ? SelectedColumn?.Key : Key?.Trim();
+        if ((IsKeyed || IsContributed) && string.IsNullOrWhiteSpace(key))
         {
             error = SearchKeys.Text.Get(SearchKeys.AdvancedFilterKeyRequired);
             return false;
@@ -128,7 +200,7 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
             {
                 Field = SelectedField,
                 Operator = SelectedOperator,
-                Key = IsKeyed ? key : null,
+                Key = IsKeyed || IsContributed ? key : null,
                 Values = values
             };
             return true;
@@ -145,7 +217,7 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
         {
             Field = SelectedField,
             Operator = SelectedOperator,
-            Key = IsKeyed ? key : null,
+            Key = IsKeyed || IsContributed ? key : null,
             Value = IsValueRequired ? value : null
         };
         return true;
