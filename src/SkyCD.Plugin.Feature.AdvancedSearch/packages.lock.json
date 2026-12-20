@@ -23,7 +23,7 @@
         "type": "Direct",
         "requested": "[0.1.0-alpha.1, 0.1.0-alpha.1]",
         "resolved": "0.1.0-alpha.1",
-        "contentHash": "6Lrx+EuykdBvltuhpXr3YNMftg5X7djYze6r3KeaMlNwYw+t91gCxHRmSZFE6XNpagn34oxJJKS3vVAYXZBrig=="
+        "contentHash": "+Ed4dqKRUmgMtL9iznUtpTsJv4+ydH5wthnL3v0LIk06xsJoEPeldJJVGGnppIUCRLzsxc39kOfXGwnEVCerqQ=="
       },
       "SkyCD.SDK": {
         "type": "Direct",
