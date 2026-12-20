@@ -248,7 +248,7 @@ internal sealed partial class AdvancedCatalogFindDialogViewModel(ICatalogSearch 
     private void AddFilter() => Filters.Add(CreateFilterRow());
 
     private AdvancedCatalogFilterRowViewModel CreateFilterRow() =>
-        new(session.DetailsColumns);
+        new(session.SearchFields);
 
     [RelayCommand]
     private void RemoveFilter(AdvancedCatalogFilterRowViewModel? row)

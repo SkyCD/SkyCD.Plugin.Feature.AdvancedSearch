@@ -21,10 +21,12 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
 
     private const string ModalId = "skycd.advanced-search";
     private readonly ICatalogCollection catalog;
+    private readonly IUserInterfaceService userInterface;
 
-    public AdvancedSearchPlugin(ITranslationService translations, ICatalogCollection catalog)
+    public AdvancedSearchPlugin(ITranslationService translations, ICatalogCollection catalog, IUserInterfaceService userInterface)
     {
         this.catalog = catalog;
+        this.userInterface = userInterface;
         translations.RegisterCatalog(Catalog);
         Modal = new ModalDescriptor(ModalId, translations.Get(SearchKeys.AdvancedFind), 760, 580, IsBlocking: false);
     }
@@ -40,7 +42,7 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
                 return new ModalOpenResult { Success = false, Error = "Advanced Search requires an open desktop catalog." };
             }
 
-            using var model = new AdvancedCatalogFindDialogViewModel(new CatalogSearch(catalog));
+            using var model = new AdvancedCatalogFindDialogViewModel(new CatalogSearch(catalog, userInterface));
             var window = new AdvancedCatalogFindWindow { DataContext = model };
             using var cancellation = cancellationToken.Register(() =>
                 Dispatcher.UIThread.Post(() =>

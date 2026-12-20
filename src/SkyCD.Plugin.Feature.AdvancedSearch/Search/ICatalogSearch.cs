@@ -8,7 +8,7 @@ namespace SkyCD.Plugin.Feature.AdvancedSearch.Search;
 
 internal interface ICatalogSearch
 {
-    IReadOnlyList<IDetailsColumn> DetailsColumns => [];
+    IReadOnlyList<IDetailsColumn> SearchFields => [];
     Task<IReadOnlyList<AdvancedSearchMatch>> SearchAsync(AdvancedCatalogQuery query, CancellationToken cancellationToken);
     Task<bool> SelectItemAsync(string id);
 }

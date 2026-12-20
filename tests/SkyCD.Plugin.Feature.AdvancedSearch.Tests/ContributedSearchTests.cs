@@ -28,7 +28,7 @@ public sealed class ContributedSearchTests
         ];
         var session = new TestSearchSession
         {
-            DetailsColumns = [column],
+            SearchFields = [column],
             OnSearch = (query, token) => Task.FromResult(CatalogSearch.Evaluate(items, query, token, [column]))
         };
         using var model = new AdvancedCatalogFindDialogViewModel(session);
