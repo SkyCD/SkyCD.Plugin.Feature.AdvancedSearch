@@ -8,6 +8,8 @@
 
 Filter your catalog with several conditions at once (by name, path, extension, document type, size, status, stored metadata or a custom property) instead of one quick keyword. Matching entries appear in a list beside the catalog: click one to select it in SkyCD's Contents view while the window stays open. Results refresh on their own every few seconds, so they follow additions, renames and deletions, and the same filters can list duplicate or unique files.
 
+Dynamic collections save a search query and evaluate it against the current catalog whenever opened. The [Collections plugin](https://github.com/SkyCD/SkyCD.Plugin.Feature.Collections) is required and provides the shared collection manager.
+
 ## Installation
 
 ### From the SkyCD marketplace (recommended)
@@ -18,7 +20,7 @@ Filter your catalog with several conditions at once (by name, path, extension, d
 
 ### Manual installation
 
-1. Download the latest `SkyCD.Plugin.Feature.AdvancedSearch.<version>.nupkg` from the [releases page](https://github.com/SkyCD/SkyCD.Plugin.Feature.AdvancedSearch/releases).
+1. Install the Collections plugin first. Download the latest `SkyCD.Plugin.Feature.AdvancedSearch.<version>.nupkg` from the [releases page](https://github.com/SkyCD/SkyCD.Plugin.Feature.AdvancedSearch/releases).
 2. A `.nupkg` file is a ZIP archive: extract it and copy the contents of `lib/` into a new folder under your SkyCD plugin folder (set under **Options → Plugins → Plugin folder**).
 3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
@@ -31,6 +33,8 @@ Filter your catalog with several conditions at once (by name, path, extension, d
 5. Click a result to select it in the catalog, or press **Enter** to open it. Keep the window open and it refreshes as the catalog changes; **Esc** closes it.
 
 To find duplicate or unique files, set **File comparison** to **Duplicates** (or **Uniques**) and pick a **Comparison algorithm** (SHA-256 or CRC32) before searching.
+
+Save the current advanced search with **Save search as collection**, or choose **Tools → Manage dynamic collections** to create, edit, rename, and delete saved searches. You can also save a QuickFind query from the Tools menu.
 
 ## Contributing
 

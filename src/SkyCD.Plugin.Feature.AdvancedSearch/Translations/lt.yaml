@@ -54,3 +54,10 @@ dialog:
     advanced_field_metadata: Metaduomenys
     type: Tipas
     status: Būsena
+dynamic_collections:
+  manage: Tvarkyti dinaminius rinkinius
+  collections: Rinkiniai
+  save_search: Išsaugoti paiešką kaip rinkinį
+  search_name: 'Paieška: {0}'
+  no_search: Pirmiausia įveskite greitąją paiešką.
+  default_search_name: Išplėstinė paieška

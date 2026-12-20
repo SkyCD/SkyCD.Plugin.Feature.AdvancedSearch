@@ -173,6 +173,8 @@
         <Grid Grid.Row="6" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}">
             <Button Classes="text-action" Grid.Column="0" HorizontalAlignment="Right" IsVisible="{Binding IsQueryEditor}"
                     Content="{i18n:Translate {x:Static appLoc:SearchKeys.UseQuery}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" Click="OnUseQueryClicked" />
+            <Button Classes="text-action" Grid.Column="0" HorizontalAlignment="Right" IsVisible="{Binding !IsQueryEditor}"
+                    Content="{i18n:Translate {x:Static appLoc:SearchKeys.SaveAsCollection}, Namespace={x:Static appLoc:SearchKeys.Namespace}}" Click="OnSaveQueryClicked" />
             <Button Classes="text-action" Grid.Column="1"
                     Content="{i18n:Translate {x:Static appLoc:SearchKeys.OpenResult}, Namespace={x:Static appLoc:SearchKeys.Namespace}}"
                     IsEnabled="{Binding HasSelectedResult}"

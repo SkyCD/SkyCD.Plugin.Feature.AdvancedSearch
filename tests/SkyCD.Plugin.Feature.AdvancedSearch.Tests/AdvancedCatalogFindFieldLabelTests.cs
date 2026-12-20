@@ -4,6 +4,7 @@ using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System.Globalization;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -44,6 +45,32 @@ public sealed class AdvancedCatalogFindFieldLabelTests
         {
             window.Close();
             localization.SetCulture(originalCulture);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("en", "Save search as collection")]
+    [InlineData("lt", "Išsaugoti paiešką kaip rinkinį")]
+    public void SaveSearchActionFitsAtMinimumWindowSize(string language, string label)
+    {
+        var originalCulture = LocalizationService.Current.CurrentCulture;
+        LocalizationService.Current.SetCulture(CultureInfo.GetCultureInfo(language));
+        using var viewModel = new AdvancedCatalogFindDialogViewModel(new TestSearchSession());
+        var window = new AdvancedCatalogFindWindow { DataContext = viewModel, Width = 640, Height = 440 };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var button = Assert.Single(window.GetVisualDescendants().OfType<Button>(), candidate => Equals(candidate.Content, label));
+            Assert.True(button.IsEffectivelyVisible);
+            Assert.True(button.Bounds.Width >= 90);
+            Assert.True(button.TranslatePoint(new Avalonia.Point(button.Bounds.Width, button.Bounds.Height), window) is { } end &&
+                end.X <= window.Bounds.Width && end.Y <= window.Bounds.Height);
+        }
+        finally
+        {
+            window.Close();
+            LocalizationService.Current.SetCulture(originalCulture);
         }
     }
 
