@@ -19,6 +19,12 @@
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
+      "SkyCD.Plugin.Feature.Collections": {
+        "type": "Direct",
+        "requested": "[0.1.0-alpha.1, 0.1.0-alpha.1]",
+        "resolved": "0.1.0-alpha.1",
+        "contentHash": "6Lrx+EuykdBvltuhpXr3YNMftg5X7djYze6r3KeaMlNwYw+t91gCxHRmSZFE6XNpagn34oxJJKS3vVAYXZBrig=="
+      },
       "SkyCD.SDK": {
         "type": "Direct",
         "requested": "[3.0.0-alpha.117, 3.0.0-alpha.117]",

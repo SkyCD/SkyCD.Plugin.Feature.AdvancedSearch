@@ -1,5 +1,7 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using Avalonia;
+using System;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -62,6 +64,18 @@ public partial class AdvancedCatalogFindWindow : Window
     private void OnUseQueryClicked(object? sender, RoutedEventArgs e)
     {
         if (DataContext is AdvancedCatalogFindDialogViewModel vm && vm.TryAcceptQuery(out var query)) Close(query);
+    }
+
+    internal Func<AdvancedCatalogQuery, Task>? SaveQueryAsync { get; set; }
+
+    private async void OnSaveQueryClicked(object? sender, RoutedEventArgs e)
+    {
+        if (SaveQueryAsync is null || DataContext is not AdvancedCatalogFindDialogViewModel vm ||
+            !vm.TryAcceptQuery(out var query)) return;
+        if (sender is Button button) button.IsEnabled = false;
+        try { await SaveQueryAsync(query); }
+        catch (Exception exception) { vm.StatusText = SearchKeys.DescribeException(exception); }
+        finally { if (sender is Button action) action.IsEnabled = true; }
     }
 
     private void OnCloseClicked(object? sender, RoutedEventArgs e)

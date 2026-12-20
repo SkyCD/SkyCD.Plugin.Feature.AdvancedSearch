@@ -22,6 +22,7 @@ public static class SearchKeys
 
     public const string Search = "dialog.advanced_search.search";
     public const string Cancel = "dialog.advanced_search.cancel";
+    public const string SaveAsCollection = "dynamic_collections.save_search";
     public const string UseQuery = "dialog.advanced_search.use_query";
     public const string QuickFindField = "dialog.advanced_search.quick_find_field";
     public const string Close = "dialog.advanced_search.close";

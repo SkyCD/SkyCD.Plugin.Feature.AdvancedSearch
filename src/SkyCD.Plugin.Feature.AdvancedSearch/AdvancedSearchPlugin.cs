@@ -11,6 +11,7 @@ using SkyCD.Plugin.Feature.AdvancedSearch.Search;
 using SkyCD.SDK.Capabilities.Modal;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Services;
+using SkyCD.SDK.Capabilities.Provisioning;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch;
 
@@ -22,11 +23,15 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
     private const string ModalId = "skycd.advanced-search";
     private readonly ICatalogCollection catalog;
     private readonly IUserInterfaceService userInterface;
+    private readonly ITranslationService translations;
+    private readonly IPluginServiceContainer services;
 
-    public AdvancedSearchPlugin(ITranslationService translations, ICatalogCollection catalog, IUserInterfaceService userInterface)
+    public AdvancedSearchPlugin(ITranslationService translations, ICatalogCollection catalog, IUserInterfaceService userInterface, IPluginServiceContainer services)
     {
         this.catalog = catalog;
         this.userInterface = userInterface;
+        this.translations = translations;
+        this.services = services;
         translations.RegisterCatalog(Catalog);
         Modal = new ModalDescriptor(ModalId, translations.Get(SearchKeys.AdvancedFind), 760, 580, IsBlocking: false);
     }
@@ -43,7 +48,12 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability
             }
 
             using var model = new AdvancedCatalogFindDialogViewModel(new CatalogSearch(catalog, userInterface));
-            var window = new AdvancedCatalogFindWindow { DataContext = model };
+            var window = new AdvancedCatalogFindWindow
+            {
+                DataContext = model,
+                SaveQueryAsync = query => DynamicCollectionsCapability.SaveAndOpenAsync(catalog, userInterface,
+                    translations, services, query, translations.Get("dynamic_collections.default_search_name"), cancellationToken)
+            };
             using var cancellation = cancellationToken.Register(() =>
                 Dispatcher.UIThread.Post(() =>
                 {
