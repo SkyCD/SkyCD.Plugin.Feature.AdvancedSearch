@@ -27,6 +27,8 @@ dialog:
     scope: Scope
     search: Search
     cancel: Cancel
+    use_query: Use search
+    quick_find_field: Quick Find
     close: Close
     add_filter: Add filter
     clear_filters: Clear

@@ -3,6 +3,7 @@ using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -20,11 +21,25 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
 
     public AdvancedCatalogFilterRowViewModel() : this([]) { }
 
-    internal AdvancedCatalogFilterRowViewModel(IReadOnlyList<IDetailsColumn> detailsColumns)
+    internal AdvancedCatalogFilterRowViewModel(IReadOnlyList<IDetailsColumn> detailsColumns, bool includeQuickFind = false)
     {
         var searchableColumns = detailsColumns.Where(column => column.SupportedExpressions.Count > 0).ToArray();
         selectedColumn = searchableColumns.FirstOrDefault();
-        Fields = [.. AllFields.Where(option => option is not (AdvancedCatalogField.Contributed or AdvancedCatalogField.QuickFind)).Cast<object>(), .. searchableColumns];
+        Fields = [.. AllFields.Where(option => option != AdvancedCatalogField.Contributed && (includeQuickFind || option != AdvancedCatalogField.QuickFind)).Cast<object>(), .. searchableColumns];
+    }
+
+    internal void LoadPredicate(AdvancedCatalogPredicate predicate)
+    {
+        if (predicate.Field == AdvancedCatalogField.Contributed)
+        {
+            SelectedColumn = Fields.OfType<IDetailsColumn>().FirstOrDefault(column => string.Equals(column.Key, predicate.Key, StringComparison.OrdinalIgnoreCase));
+        }
+        SelectedField = predicate.Field;
+        SelectedOperator = predicate.Operator;
+        Key = predicate.Key ?? string.Empty;
+        ValueText = predicate.Operator == AdvancedCatalogOperator.OneOf
+            ? string.Join("; ", predicate.Values?.Select(value => Convert.ToString(value, CultureInfo.InvariantCulture)) ?? [])
+            : Convert.ToString(predicate.Value, CultureInfo.InvariantCulture) ?? string.Empty;
     }
 
     public IReadOnlyList<object> Fields { get; }
@@ -69,6 +84,7 @@ public sealed partial class AdvancedCatalogFilterRowViewModel : ObservableObject
 
             var compatible = SelectedField switch
             {
+                AdvancedCatalogField.QuickFind => [AdvancedCatalogOperator.Contains],
                 AdvancedCatalogField.Name or AdvancedCatalogField.FullPath or AdvancedCatalogField.Extension
                     or AdvancedCatalogField.DocumentType or AdvancedCatalogField.Status => TextOperators,
                 _ => AllOperators

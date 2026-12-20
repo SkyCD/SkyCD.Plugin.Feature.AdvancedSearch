@@ -59,6 +59,11 @@ public partial class AdvancedCatalogFindWindow : Window
         }
     }
 
+    private void OnUseQueryClicked(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is AdvancedCatalogFindDialogViewModel vm && vm.TryAcceptQuery(out var query)) Close(query);
+    }
+
     private void OnCloseClicked(object? sender, RoutedEventArgs e)
     {
         Close();
