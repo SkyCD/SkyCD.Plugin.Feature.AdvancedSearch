@@ -1,3 +1,5 @@
+using System.Linq;
+using SkyCD.SDK.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -10,17 +12,15 @@ using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Menu;
 using SkyCD.SDK.Capabilities.Modal;
 using SkyCD.SDK.Capabilities.Provisioning;
-using SkyCD.SDK.Capabilities.Toolbars;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch;
 
-public sealed class DynamicCollectionsCapability : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProvider, IProvidesToolbar
+public sealed class DynamicCollectionsCapability : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProvider
 {
     private const string Manage = "skycd.dynamic-collections.manage";
-    private const string SaveSearch = "skycd.dynamic-collections.save-search";
     private readonly ICatalogCollection catalogs;
     private readonly IUserInterfaceService userInterface;
     private readonly ITranslationService text;
@@ -38,18 +38,13 @@ public sealed class DynamicCollectionsCapability : IMenuPluginCapability, IModal
     public ModalDescriptor Modal => new(Manage, text.Get("dynamic_collections.manage"), 800, 590);
     public IDictionary<string, Type> ItemPropertyModels => new Dictionary<string, Type>();
     public IDictionary<string, Type> CatalogPropertyModels => new Dictionary<string, Type> { [DynamicCollectionStore.PropertyKey] = typeof(DynamicCollectionCatalogData) };
-    public IReadOnlyCollection<MenuContribution> MenuContributions =>
-    [
-        new(Manage, text.Get("dynamic_collections.manage"), "Tools"),
-        new(SaveSearch, text.Get("dynamic_collections.save_search"), "Tools", RequiresWritableFormat: true) { CanExecute = context => context.HasCatalogEntries }
-    ];
-    public IReadOnlyCollection<MenuContribution> ContextMenuContributions =>
-    [
-        new(Manage, text.Get("dynamic_collections.manage"), text.Get("dynamic_collections.collections")),
-        new(SaveSearch, text.Get("dynamic_collections.save_search"), text.Get("dynamic_collections.collections"), RequiresWritableFormat: true)
-    ];
-    public IReadOnlyList<ToolbarContribution> Toolbars =>
-        [new("skycd.dynamic-collections", text.Get("dynamic_collections.manage"), 66, [new(SaveSearch, "ToolbarIcon.SaveSearchAsCollection")])];
+    public IReadOnlyCollection<IPositionedMenuItem> MenuContributions =>
+        [new PluginMenuItem(Manage, text.Get("dynamic_collections.manage"), "Tools") { Run = (_, _, token) => OpenModalAsync(new ModalOpenRequest { ModalId = Manage }, token) }];
+    public IReadOnlyCollection<IPositionedMenuItem> ContextMenuContributions =>
+        [new PluginMenuItem("skycd.dynamic-collections.menu", text.Get("dynamic_collections.collections"))
+        {
+            Submenus = [new PluginMenuItem(Manage, text.Get("dynamic_collections.manage")) { Run = (_, _, token) => OpenModalAsync(new ModalOpenRequest { ModalId = Manage }, token) }]
+        }];
 
     public Task<ModalOpenResult> OpenModalAsync(ModalOpenRequest request, CancellationToken cancellationToken = default) =>
         Dispatcher.UIThread.InvokeAsync(async () =>
@@ -59,23 +54,6 @@ public sealed class DynamicCollectionsCapability : IMenuPluginCapability, IModal
             await GetManager(services).OpenManagerAsync(store, text.Get("dynamic_collections.manage"), [], null, cancellationToken);
             return new ModalOpenResult { Success = true };
         });
-
-    public async Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context, CancellationToken cancellationToken = default)
-    {
-        if (commandId == Manage)
-        {
-            await OpenModalAsync(new ModalOpenRequest { ModalId = Manage }, cancellationToken);
-            return;
-        }
-        var query = QuickFindContext.Read(context.Properties);
-        if (query is null)
-        {
-            if (context.HostApi is { } hostApi) await hostApi.NotifyAsync(text.Get("dynamic_collections.no_search"), cancellationToken);
-            return;
-        }
-        await SaveAndOpenAsync(catalogs, userInterface, text, services, query,
-            text.Format("dynamic_collections.search_name", context.Properties!["QuickFindQuery"]), cancellationToken);
-    }
 
     internal static async Task SaveAndOpenAsync(ICatalogCollection catalogs, IUserInterfaceService userInterface,
         ITranslationService text, IPluginServiceContainer services, AdvancedCatalogQuery query, string name, CancellationToken token)

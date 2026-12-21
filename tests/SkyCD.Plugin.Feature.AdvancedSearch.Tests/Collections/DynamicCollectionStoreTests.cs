@@ -50,19 +50,7 @@ public sealed class DynamicCollectionStoreTests
         Assert.Empty(store.Definitions);
     }
 
-    [Fact]
-    public void QuickFindUsesWholeCatalogOrCurrentFolderScope()
-    {
-        var whole = QuickFindContext.Read(new Dictionary<string, string> { ["QuickFindQuery"] = "photo", ["QuickFindWholeCatalog"] = "true" });
-        Assert.NotNull(whole);
-        Assert.Null(whole.Scope.RootId);
-        Assert.Equal(AdvancedCatalogField.QuickFind, Assert.Single(whole.Root.Predicates).Field);
-        var folder = QuickFindContext.Read(new Dictionary<string, string> { ["QuickFindQuery"] = "photo", ["QuickFindRootId"] = "folder" });
-        Assert.NotNull(folder);
-        Assert.True(folder.Scope.ImmediateChildrenOnly);
-        Assert.Equal("folder", folder.Scope.RootId);
-        Assert.Equal(AdvancedCatalogField.Name, Assert.Single(folder.Root.Predicates).Field);
-    }
+
 
     private static AdvancedCatalogQuery Query(string value) => new()
     {
