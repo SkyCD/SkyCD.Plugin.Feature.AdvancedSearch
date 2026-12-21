@@ -8,8 +8,9 @@ using SkyCD.Plugin.Feature.AdvancedSearch.Capabilities;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using SkyCD.Plugin.Feature.Collections.Capabilities;
 using SkyCD.Plugin.Feature.Collections.Models;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.UI.Catalog.Columns;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Collections.Models;
 

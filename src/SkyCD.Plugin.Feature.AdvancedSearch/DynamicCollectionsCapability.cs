@@ -1,5 +1,5 @@
 using System.Linq;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -8,17 +8,16 @@ using Avalonia.Threading;
 using SkyCD.Plugin.Feature.AdvancedSearch.Collections.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using SkyCD.Plugin.Feature.Collections.Capabilities;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Capabilities.Modal;
-using SkyCD.SDK.Capabilities.Provisioning;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.Database.Catalog.Properties;
+using SkyCD.SDK.UI.Menu;
+using SkyCD.SDK.UI.Modal;
+using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.UI;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch;
 
-public sealed class DynamicCollectionsCapability : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProvider
+public sealed class DynamicCollectionsCapability : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProviderCapability
 {
     private const string Manage = "skycd.dynamic-collections.manage";
     private readonly ICatalogCollection catalogs;
@@ -64,7 +63,7 @@ public sealed class DynamicCollectionsCapability : IMenuPluginCapability, IModal
         await GetManager(services).OpenManagerAsync(store, text.Get("dynamic_collections.manage"), [], created.Id, token);
     }
 
-    private static DynamicCollectionStore CreateStore(SkyCD.SDK.Models.ICatalog catalog, ICatalogCollection catalogs, IUserInterfaceService userInterface) =>
+    private static DynamicCollectionStore CreateStore(SkyCD.SDK.Database.Catalog.ICatalog catalog, ICatalogCollection catalogs, IUserInterfaceService userInterface) =>
         new(catalog, new SavedCatalogSearchCapability(catalogs, userInterface), () => userInterface.AvailableDetailsColumns);
 
     private static ICollectionManagementCapability GetManager(IPluginServiceContainer services) => services.GetService<ICollectionManagementCapability>()

@@ -8,8 +8,8 @@ using SkyCD.Plugin.Feature.AdvancedSearch.Collections.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
 using SkyCD.SDK.Attributes;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.UI.Catalog.Columns;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.Testing;
 using Xunit;
 

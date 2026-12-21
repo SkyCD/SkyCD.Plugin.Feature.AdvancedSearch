@@ -1,5 +1,5 @@
 using System;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.Database.Catalog;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -8,10 +8,10 @@ using Avalonia.Threading;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
-using SkyCD.SDK.Capabilities.Modal;
+using SkyCD.SDK.UI.Modal;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Capabilities.Provisioning;
+using SkyCD.SDK.UI;
+using SkyCD.SDK.Plugins;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch;
 

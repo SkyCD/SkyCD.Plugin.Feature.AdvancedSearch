@@ -1,6 +1,6 @@
 using System;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -9,11 +9,11 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Extensions;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Capabilities.Catalog.Exceptions;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.UI.Catalog.Columns;
+using SkyCD.SDK.Database.Catalog.Queries;
+using SkyCD.SDK.UI;
+using SkyCD.SDK.UI.Catalog.Columns.Exceptions;
+using SkyCD.SDK.Database.Catalog.Properties;
 using SkyCD.Plugin.Feature.AdvancedSearch.Exceptions;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Search;

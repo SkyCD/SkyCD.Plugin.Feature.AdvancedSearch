@@ -20,7 +20,7 @@ public sealed class AdvancedCatalogFieldConverter : IValueConverter
         AdvancedFindSortKey.Type => SearchKeys.Text.Get(SearchKeys.Type),
         AdvancedCatalogField.Status or AdvancedFindSortKey.Status => SearchKeys.Text.Get(SearchKeys.Status),
         AdvancedCatalogField.CustomProperty => SearchKeys.Text.Get(SearchKeys.AdvancedFieldCustomProperty),
-        SkyCD.SDK.Capabilities.Catalog.IDetailsColumn column => column.Title,
+        SkyCD.SDK.UI.Catalog.Columns.IDetailsColumn column => column.Title,
         AdvancedCatalogField.QuickFind => SearchKeys.Text.Get(SearchKeys.QuickFindField),
         AdvancedCatalogField.Metadata => SearchKeys.Text.Get(SearchKeys.AdvancedFieldMetadata),
         _ => value?.ToString()

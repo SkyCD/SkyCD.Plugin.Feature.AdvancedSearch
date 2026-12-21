@@ -8,9 +8,9 @@ using Avalonia.Headless.XUnit;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Catalog.Exceptions;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.UI.Catalog.Columns;
+using SkyCD.SDK.UI.Catalog.Columns.Exceptions;
+using SkyCD.SDK.Database.Catalog.Items;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;

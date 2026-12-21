@@ -6,7 +6,7 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackPluginRuntimeFiles</TargetsForTfmSpecificContentInPackage>
-    <Version>0.3.0-alpha.2</Version>
+    <Version>0.3.0-alpha.3</Version>
     <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Feature.AdvancedSearch</RepositoryUrl>
     <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
@@ -17,7 +17,7 @@
     <Description>Filter the SkyCD catalog, compare duplicate files, navigate to matches and edit saved searches.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SkyCD.Plugin.Feature.Collections" Version="[0.1.0-alpha.1]" ExcludeAssets="runtime" />
+    <PackageReference Include="SkyCD.Plugin.Feature.Collections" Version="[0.1.0-alpha.4]" ExcludeAssets="runtime" />
     <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" PrivateAssets="all" />
     <PackageReference Include="SkyCD.UI.Components" Version="[$(SkyCdUiComponentsVersion)]" PrivateAssets="all" />
     <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.6]" PrivateAssets="all" />
