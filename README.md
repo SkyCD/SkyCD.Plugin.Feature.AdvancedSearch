@@ -34,7 +34,7 @@ Dynamic collections save a search query and evaluate it against the current cata
 
 To find duplicate or unique files, set **File comparison** to **Duplicates** (or **Uniques**) and pick a **Comparison algorithm** (SHA-256 or CRC32) before searching.
 
-Save the current advanced search with **Save search as collection**, or choose **Tools → Manage dynamic collections** to create, edit, rename, and delete saved searches. You can also save a QuickFind query from the Tools menu.
+Save the current advanced search with **Save search as collection**, or choose **Tools → Manage dynamic collections** to create, edit, rename, and delete saved searches.
 
 ## Contributing
 

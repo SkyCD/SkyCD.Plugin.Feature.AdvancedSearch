@@ -58,6 +58,4 @@ dynamic_collections:
   manage: Manage dynamic collections
   collections: Collections
   save_search: Save search as collection
-  search_name: 'Search: {0}'
-  no_search: Enter a Quick Find search first.
   default_search_name: Advanced search
