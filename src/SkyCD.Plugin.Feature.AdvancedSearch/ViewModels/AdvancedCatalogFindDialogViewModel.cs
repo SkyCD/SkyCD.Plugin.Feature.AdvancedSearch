@@ -1,7 +1,7 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Catalog.Exceptions;
+using SkyCD.SDK.Database.Catalog.Items;
+
+using SkyCD.SDK.UI.Catalog.Columns.Exceptions;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System;
 using System.Collections.Generic;

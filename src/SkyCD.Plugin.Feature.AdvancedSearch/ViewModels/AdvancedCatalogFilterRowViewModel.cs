@@ -6,7 +6,7 @@ using System.Linq;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.UI.Catalog.Columns;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 

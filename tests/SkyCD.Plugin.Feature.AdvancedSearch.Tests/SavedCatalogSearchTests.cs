@@ -2,7 +2,7 @@ using System.Linq;
 using System.Text.Json;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Items;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch.Tests;

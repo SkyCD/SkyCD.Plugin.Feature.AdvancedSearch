@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.Linq;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using Xunit;
 

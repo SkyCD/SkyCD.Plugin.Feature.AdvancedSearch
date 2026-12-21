@@ -7,13 +7,13 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.UI;
 using SkyCD.Plugin.Feature.AdvancedSearch.Capabilities;
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.UI.Catalog.Columns;
+using SkyCD.SDK.Database.Catalog.Items;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch;
 

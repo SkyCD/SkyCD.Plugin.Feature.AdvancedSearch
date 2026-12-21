@@ -1,7 +1,7 @@
 using SkyCD.Plugin.Feature.AdvancedSearch.ViewModels;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.Plugin.Feature.AdvancedSearch.Views;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using SkyCD.Plugin.Feature.AdvancedSearch.Models;
 using System.Linq;
 using Avalonia.Automation.Peers;
