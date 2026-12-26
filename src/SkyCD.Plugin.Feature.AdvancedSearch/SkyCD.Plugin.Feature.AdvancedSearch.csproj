@@ -17,6 +17,7 @@
     <Description>Filter the SkyCD catalog, compare duplicate files, navigate to matches and edit saved searches.</Description>
   </PropertyGroup>
   <ItemGroup>
+      <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
     <PackageReference Include="SkyCD.Plugin.Feature.Collections" Version="[0.1.0-alpha.4]" ExcludeAssets="runtime" />
     <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" PrivateAssets="all" />
     <PackageReference Include="SkyCD.UI.Components" Version="[$(SkyCdUiComponentsVersion)]" PrivateAssets="all" />
