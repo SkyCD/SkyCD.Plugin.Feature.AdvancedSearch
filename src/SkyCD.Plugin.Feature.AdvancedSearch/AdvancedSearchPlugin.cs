@@ -12,6 +12,7 @@ using SkyCD.Plugin.Feature.AdvancedSearch.Views;
 using SkyCD.Plugin.Feature.AdvancedSearch.Search;
 using SkyCD.SDK.UI.Modal;
 using SkyCD.SDK.UI.Menu;
+using SkyCD.SDK.UI.Toolbars;
 using SkyCD.Plugin.Feature.AdvancedSearch.MenuItems;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.UI;
@@ -19,12 +20,13 @@ using SkyCD.SDK.Plugins;
 
 namespace SkyCD.Plugin.Feature.AdvancedSearch;
 
-public sealed class AdvancedSearchPlugin : IModalPluginCapability, IMenuPluginCapability
+public sealed class AdvancedSearchPlugin : IModalPluginCapability, IMenuPluginCapability, IToolbarCapability
 {
     private static readonly EmbeddedTranslationCatalog Catalog = new(
         typeof(AdvancedSearchPlugin).Assembly, "SkyCD.Plugin.Feature.AdvancedSearch.Translations.");
 
     private const string ModalId = "skycd.advanced-search";
+    private readonly AdvancedFindCommand command;
     private readonly ICatalogCollection catalog;
     private readonly IUserInterfaceService userInterface;
     private readonly ITranslationService translations;
@@ -37,15 +39,19 @@ public sealed class AdvancedSearchPlugin : IModalPluginCapability, IMenuPluginCa
         this.translations = translations;
         this.services = services;
         translations.RegisterCatalog(Catalog);
+        command = new AdvancedFindCommand(translations, OpenSearchAsync);
+        Toolbars = [new AdvancedSearchToolbar(command)];
         Modal = new ModalDescriptor(ModalId, translations.Get(SearchKeys.AdvancedFind), 760, 580, IsBlocking: false);
     }
 
     public ModalDescriptor Modal { get; }
 
     public IReadOnlyCollection<IPositionedMenuItem> MenuContributions =>
-        [new AdvancedFindMenuAction(translations, OpenFromMenuAsync)];
+        [command];
 
-    private Task OpenFromMenuAsync(CancellationToken cancellationToken) =>
+    public IReadOnlyList<IToolbar> Toolbars { get; }
+
+    private Task OpenSearchAsync(CancellationToken cancellationToken) =>
         Dispatcher.UIThread.InvokeAsync(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
